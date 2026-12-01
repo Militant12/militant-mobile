@@ -303,11 +303,14 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
                     lang.translate('copy_invite_link'),
                     style: TextStyle(color: theme.hintColor),
                   ),
-                  onTap: () {
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final api = _api ?? await ApiService.getInstance();
                     final link =
-                        'https://militant.revlibertaire.com/message_groups_v2.php?group=${widget.groupId}';
-                    Clipboard.setData(ClipboardData(text: link));
-                    ScaffoldMessenger.of(context).showSnackBar(
+                        '${api.mainSiteUrl}/messages?group_id=${widget.groupId}';
+                    await Clipboard.setData(ClipboardData(text: link));
+                    if (!mounted) return;
+                    messenger.showSnackBar(
                       SnackBar(content: Text(lang.translate('link_copied'))),
                     );
                   },
