@@ -1,0 +1,3 @@
+- Soporte para la verificación por correo al registrarse e iniciar sesión, con reenvío de confirmación.
+- Corrección del enlace de invitación de grupos de mensajería hacia /messages?group_id=... (sin más 404).
+- Persistencia y visualización de me gusta, republicaciones y contadores en las tarjetas del Fediverso, conservando el estado de las pestañas.
