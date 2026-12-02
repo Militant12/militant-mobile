@@ -27,6 +27,8 @@ class FediversePostCard extends StatefulWidget {
 class _FediversePostCardState extends State<FediversePostCard> {
   bool _liked = false;
   bool _announced = false;
+  int _likesCount = 0;
+  int _announcesCount = 0;
   bool _isLikeLoading = false;
   bool _isAnnounceLoading = false;
   bool _showReplyForm = false;
@@ -37,6 +39,31 @@ class _FediversePostCardState extends State<FediversePostCard> {
   final TextEditingController _replyController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _syncFromPost(widget.post);
+  }
+
+  @override
+  void didUpdateWidget(covariant FediversePostCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.post.id != widget.post.id ||
+        oldWidget.post.liked != widget.post.liked ||
+        oldWidget.post.announced != widget.post.announced ||
+        oldWidget.post.likesCount != widget.post.likesCount ||
+        oldWidget.post.announcesCount != widget.post.announcesCount) {
+      _syncFromPost(widget.post);
+    }
+  }
+
+  void _syncFromPost(FediversePost post) {
+    _liked = post.liked;
+    _announced = post.announced;
+    _likesCount = post.likesCount;
+    _announcesCount = post.announcesCount;
+  }
+
+  @override
   void dispose() {
     _replyController.dispose();
     super.dispose();
@@ -44,28 +71,37 @@ class _FediversePostCardState extends State<FediversePostCard> {
 
   Future<void> _toggleLike() async {
     if (_isLikeLoading) return;
+    final prevLiked = _liked;
+    final prevCount = _likesCount;
     final nextLiked = !_liked;
     setState(() {
       _liked = nextLiked;
+      _likesCount = (prevCount + (nextLiked ? 1 : -1)).clamp(0, 999999);
       _isLikeLoading = true;
     });
 
     try {
       final api = await ApiService.getInstance();
-      if (nextLiked) {
-        await api.likeFediversePost(
-          widget.post.id,
-          remotePostId: widget.post.remotePostId,
-        );
-      } else {
-        await api.unlikeFediversePost(
-          widget.post.id,
-          remotePostId: widget.post.remotePostId,
-        );
+      final res = nextLiked
+          ? await api.likeFediversePost(
+              widget.post.id,
+              remotePostId: widget.post.remotePostId,
+            )
+          : await api.unlikeFediversePost(
+              widget.post.id,
+              remotePostId: widget.post.remotePostId,
+            );
+      if (!mounted) return;
+      final serverCount = int.tryParse('${res['likes_count'] ?? ''}');
+      if (serverCount != null) {
+        setState(() => _likesCount = serverCount);
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _liked = !nextLiked);
+      setState(() {
+        _liked = prevLiked;
+        _likesCount = prevCount;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(getFriendlyErrorMessage(e))),
       );
@@ -78,28 +114,37 @@ class _FediversePostCardState extends State<FediversePostCard> {
 
   Future<void> _toggleAnnounce() async {
     if (_isAnnounceLoading) return;
+    final prevAnnounced = _announced;
+    final prevCount = _announcesCount;
     final nextAnnounced = !_announced;
     setState(() {
       _announced = nextAnnounced;
+      _announcesCount = (prevCount + (nextAnnounced ? 1 : -1)).clamp(0, 999999);
       _isAnnounceLoading = true;
     });
 
     try {
       final api = await ApiService.getInstance();
-      if (nextAnnounced) {
-        await api.announceFediversePost(
-          widget.post.id,
-          remotePostId: widget.post.remotePostId,
-        );
-      } else {
-        await api.unannounceFediversePost(
-          widget.post.id,
-          remotePostId: widget.post.remotePostId,
-        );
+      final res = nextAnnounced
+          ? await api.announceFediversePost(
+              widget.post.id,
+              remotePostId: widget.post.remotePostId,
+            )
+          : await api.unannounceFediversePost(
+              widget.post.id,
+              remotePostId: widget.post.remotePostId,
+            );
+      if (!mounted) return;
+      final serverCount = int.tryParse('${res['announces_count'] ?? ''}');
+      if (serverCount != null) {
+        setState(() => _announcesCount = serverCount);
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _announced = !nextAnnounced);
+      setState(() {
+        _announced = prevAnnounced;
+        _announcesCount = prevCount;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(getFriendlyErrorMessage(e))),
       );
@@ -296,6 +341,7 @@ class _FediversePostCardState extends State<FediversePostCard> {
                     icon: _liked
                         ? Icons.thumb_up_rounded
                         : Icons.thumb_up_outlined,
+                    label: _likesCount > 0 ? '$_likesCount' : null,
                     color: _liked
                         ? context.colors.onPrimaryContainer
                         : tokens.textMuted,
@@ -306,6 +352,7 @@ class _FediversePostCardState extends State<FediversePostCard> {
                   _buildActionPill(
                     tooltip: lang.translate('share'),
                     icon: Icons.repeat_rounded,
+                    label: _announcesCount > 0 ? '$_announcesCount' : null,
                     color: _announced
                         ? context.colors.onPrimaryContainer
                         : tokens.textMuted,

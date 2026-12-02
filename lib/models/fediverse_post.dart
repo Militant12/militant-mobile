@@ -16,6 +16,10 @@ class FediversePost {
   final String? thumbnailUrl;
   final String? profileUrl;
   final DateTime publishedAt;
+  final bool liked;
+  final bool announced;
+  final int likesCount;
+  final int announcesCount;
 
   const FediversePost({
     required this.id,
@@ -33,9 +37,20 @@ class FediversePost {
     this.thumbnailUrl,
     this.profileUrl,
     required this.publishedAt,
+    this.liked = false,
+    this.announced = false,
+    this.likesCount = 0,
+    this.announcesCount = 0,
   });
 
   bool get isVideo => (mediaType ?? '').toLowerCase() == 'video';
+
+  static bool _parseBool(dynamic value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    final s = value?.toString().toLowerCase().trim() ?? '';
+    return s == 'true' || s == '1' || s == 'yes';
+  }
 
   factory FediversePost.fromJson(Map<String, dynamic> json) {
     final remotePostId = (json['remote_post_id'] ?? json['original_url'] ?? '')
@@ -63,6 +78,12 @@ class FediversePost {
       publishedAt: DateFormatter.parseApiDate(
         json['published_at'] ?? json['created_at'],
       ),
+      liked: _parseBool(json['liked'] ?? json['user_liked'] ?? json['favourited']),
+      announced: _parseBool(
+        json['announced'] ?? json['user_announced'] ?? json['reblogged'],
+      ),
+      likesCount: int.tryParse('${json['likes_count'] ?? 0}') ?? 0,
+      announcesCount: int.tryParse('${json['announces_count'] ?? 0}') ?? 0,
     );
   }
 }

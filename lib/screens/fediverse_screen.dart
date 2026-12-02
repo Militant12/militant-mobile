@@ -87,7 +87,11 @@ class _FediverseFeedTab extends StatefulWidget {
   State<_FediverseFeedTab> createState() => _FediverseFeedTabState();
 }
 
-class _FediverseFeedTabState extends State<_FediverseFeedTab> {
+class _FediverseFeedTabState extends State<_FediverseFeedTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final ScrollController _scrollController = ScrollController();
   final List<FediversePost> _posts = [];
 
@@ -209,6 +213,7 @@ class _FediverseFeedTabState extends State<_FediverseFeedTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final accent = Theme.of(context).colorScheme.primary;
 
     if (_isLoading && _posts.isEmpty) {
@@ -296,7 +301,10 @@ class _FediverseProfilesTab extends StatefulWidget {
   State<_FediverseProfilesTab> createState() => _FediverseProfilesTabState();
 }
 
-class _FediverseProfilesTabState extends State<_FediverseProfilesTab> {
+class _FediverseProfilesTabState extends State<_FediverseProfilesTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   final TextEditingController _searchController = TextEditingController();
   final Map<String, bool> _followOverrides = {};
   Timer? _debounce;
@@ -506,6 +514,7 @@ class _FediverseProfilesTabState extends State<_FediverseProfilesTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final accent = Theme.of(context).colorScheme.primary;
 
     if (_isLoading && _localProfile == null) {
@@ -742,7 +751,10 @@ class _FediverseAccountsTab extends StatefulWidget {
   State<_FediverseAccountsTab> createState() => _FediverseAccountsTabState();
 }
 
-class _FediverseAccountsTabState extends State<_FediverseAccountsTab> {
+class _FediverseAccountsTabState extends State<_FediverseAccountsTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   final ScrollController _scrollController = ScrollController();
   final List<Map<String, dynamic>> _accounts = [];
   final Map<String, bool> _followOverrides = {};
@@ -959,6 +971,7 @@ class _FediverseAccountsTabState extends State<_FediverseAccountsTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final accent = Theme.of(context).colorScheme.primary;
 
     if (_isLoading && _accounts.isEmpty) {
