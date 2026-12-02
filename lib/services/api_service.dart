@@ -605,6 +605,21 @@ class ApiService {
             'Réponse invalide du serveur (HTML au lieu de JSON). Première ligne: ${response.body.substring(0, response.body.length > 200 ? 200 : response.body.length)}',
           );
         }
+      } else if (response.statusCode == 403) {
+        try {
+          final data = jsonDecode(response.body);
+          if (data is Map<String, dynamic> &&
+              (data['code'] == 'email_not_verified' ||
+                  data['email_verification_required'] == true)) {
+            return data;
+          }
+          throw Exception(
+            data['message'] ?? data['error'] ?? 'Erreur de connexion: 403',
+          );
+        } catch (e) {
+          if (e is Exception) rethrow;
+          throw Exception('Erreur de connexion: 403');
+        }
       } else if (response.statusCode == 404) {
         throw Exception('Endpoint non trouvé. Vérifie l\'URL du serveur.');
       } else {
@@ -647,11 +662,15 @@ class ApiService {
     String email,
     String password, {
     String? cause,
+    String? lang,
   }) async {
     final body = {'username': username, 'email': email, 'password': password};
 
     if (cause != null) {
       body['cause'] = cause;
+    }
+    if (lang != null && lang.isNotEmpty) {
+      body['lang'] = lang;
     }
 
     final response = await _http.post(
@@ -665,6 +684,31 @@ class ApiService {
     } else {
       throw Exception('Erreur d\'inscription: ${response.statusCode}');
     }
+  }
+
+  Future<Map<String, dynamic>> resendEmailVerification(
+    String identifier, {
+    String? lang,
+  }) async {
+    final body = <String, dynamic>{'email': identifier, 'login': identifier};
+    if (lang != null && lang.isNotEmpty) {
+      body['lang'] = lang;
+    }
+
+    final response = await _http.post(
+      Uri.parse('$apiUrl/v1/auth.php?action=resend_verification'),
+      headers: _headers,
+      body: jsonEncode(body),
+    );
+
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+    } catch (_) {}
+
+    return {'success': response.statusCode == 200};
   }
 
   Future<Map<String, dynamic>> requestPasswordReset(String email) async {

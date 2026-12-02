@@ -1171,6 +1171,11 @@ class LanguageService extends ValueNotifier<Locale> {
       'passwords_not_match': 'Les mots de passe ne correspondent pas',
       'choose_main_cause': 'Choisis ta cause principale',
       'register_error': 'Erreur d\'inscription',
+      'email_verification_sent_title': 'Confirme ton adresse e-mail',
+      'email_verification_sent_desc': 'Nous avons envoyé un lien de confirmation à {email}. Ouvre-le pour activer ton compte avant de te connecter.',
+      'email_verification_resend_btn': 'Renvoyer l\'e-mail de confirmation',
+      'email_verification_resent': 'Si un compte attend une confirmation, un nouvel e-mail de vérification a été envoyé.',
+      'email_not_verified': 'Merci de confirmer ton adresse e-mail via le lien reçu avant de te connecter.',
     },
     'en': {
       // General
@@ -2305,6 +2310,11 @@ class LanguageService extends ValueNotifier<Locale> {
       'passwords_not_match': 'Passwords do not match',
       'choose_main_cause': 'Please choose your main cause',
       'register_error': 'Registration error',
+      'email_verification_sent_title': 'Confirm your email address',
+      'email_verification_sent_desc': 'We sent a confirmation link to {email}. Open it to activate your account before signing in.',
+      'email_verification_resend_btn': 'Resend confirmation email',
+      'email_verification_resent': 'If an account is awaiting confirmation, a new verification email has been sent.',
+      'email_not_verified': 'Please confirm your email address using the link sent to your inbox before signing in.',
     },
     'es': {
       // General
@@ -3454,8 +3464,18 @@ class LanguageService extends ValueNotifier<Locale> {
       'passwords_not_match': 'Las contraseñas no coinciden',
       'choose_main_cause': 'Por favor elige tu causa principal',
       'register_error': 'Error de registro',
+      'email_verification_sent_title': 'Confirma tu correo electrónico',
+      'email_verification_sent_desc': 'Hemos enviado un enlace de confirmación a {email}. Ábrelo para activar tu cuenta antes de iniciar sesión.',
+      'email_verification_resend_btn': 'Reenviar correo de confirmación',
+      'email_verification_resent': 'Si hay una cuenta pendiente de confirmación, se ha enviado un nuevo correo de verificación.',
+      'email_not_verified': 'Confirma tu dirección de correo mediante el enlace recibido antes de iniciar sesión.',
     },
     'eo': {
+      'email_verification_sent_title': 'Konfirmu vian retadreson',
+      'email_verification_sent_desc': 'Ni sendis konfirman ligilon al {email}. Malfermu ĝin por aktivigi vian konton antaŭ ol ensaluti.',
+      'email_verification_resend_btn': 'Resendi la konfirman retpoŝton',
+      'email_verification_resent': 'Se konto atendas konfirmon, nova konfirma retpoŝto estis sendita.',
+      'email_not_verified': 'Bonvolu konfirmi vian retadreson per la ligilo sendita retpoŝte antaŭ ol ensaluti.',
       // General
       'app_title': 'Militanto',
       'cancel': 'Nuligi',

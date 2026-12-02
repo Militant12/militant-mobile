@@ -134,9 +134,56 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _emailController.text.trim(),
         _passwordController.text,
         cause: _selectedCause,
+        lang: lang.value.languageCode,
       );
 
       if (result['success'] == true && mounted) {
+        if (result['email_verification_required'] == true) {
+          final email = _emailController.text.trim();
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(lang.translate('email_verification_sent_title')),
+              content: Text(
+                lang
+                    .translate('email_verification_sent_desc')
+                    .replaceAll('{email}', email),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await api.resendEmailVerification(
+                      email,
+                      lang: lang.value.languageCode,
+                    );
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          lang.translate('email_verification_resent'),
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(lang.translate('email_verification_resend_btn')),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    if (mounted) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: Text(lang.translate('login')),
+                ),
+              ],
+            ),
+          );
+          return;
+        }
+
         // Auto-login après inscription
         final loginResult = await api.login(
           _usernameController.text.trim(),

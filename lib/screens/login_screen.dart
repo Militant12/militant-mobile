@@ -41,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _showServerField = false;
   bool _requires2FA = false;
+  bool _emailNotVerified = false;
   String? _errorMessage;
 
   @override
@@ -131,6 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _emailNotVerified = false;
     });
 
     final previousAccount =
@@ -184,6 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _emailNotVerified = false;
     });
 
     final previousAccount =
@@ -206,6 +209,19 @@ class _LoginScreenState extends State<LoginScreen> {
         _passwordController.text,
         totp: _requires2FA ? _totpController.text.trim() : null,
       );
+
+      if (result['code'] == 'email_not_verified' ||
+          result['email_verification_required'] == true) {
+        await _restoreFallbackAccount(previousAccount);
+        setState(() {
+          _emailNotVerified = true;
+          _isLoading = false;
+          _errorMessage = LanguageService.instance.translate(
+            'email_not_verified',
+          );
+        });
+        return;
+      }
 
       if (result['two_factor_required'] == true) {
         await _restoreFallbackAccount(previousAccount);
@@ -610,6 +626,38 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+
+              if (_emailNotVerified)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading
+                        ? null
+                        : () async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            final api = await ApiService.getInstance();
+                            String serverUrl = _serverController.text.trim();
+                            serverUrl = ApiService.normalizeBaseUrl(serverUrl);
+                            if (serverUrl.isNotEmpty) {
+                              api.baseUrl = serverUrl;
+                            }
+                            await api.resendEmailVerification(
+                              _usernameController.text.trim(),
+                              lang: lang.value.languageCode,
+                            );
+                            if (!mounted) return;
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  lang.translate('email_verification_resent'),
+                                ),
+                              ),
+                            );
+                          },
+                    icon: const Icon(Icons.mark_email_unread_outlined, size: 18),
+                    label: Text(lang.translate('email_verification_resend_btn')),
                   ),
                 ),
 
