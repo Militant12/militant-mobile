@@ -31,7 +31,15 @@
 
 Militant is a decentralized social network designed for activist movements and political organizations. This mobile app lets you connect to any self-hosted Militant instance.
 
-Current version: **1.1.2+142**.
+Current version: **1.1.3+143**.
+
+
+## What's new in 1.1.3 (build 143)
+
+- Fediverse: likes, boosts, replies, remote comments, persistent counters, and unified card design.
+- Messaging: copy/paste messages, image downloads (DMs and groups), faster non-blocking sending, and 3s refresh.
+- Video: redesigned mobile video player with single-video playback.
+- Account & sharing: email verification on sign-up/sign-in, clean V2 share links, persistent ntfy background service, and improved comment readability.
 
 
 ## What's new in 1.1.2 (build 142)
