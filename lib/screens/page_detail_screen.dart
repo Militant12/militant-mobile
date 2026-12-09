@@ -17,6 +17,7 @@ import '../utils/page_categories.dart';
 import '../theme/app_colors.dart';
 import '../theme/theme_context.dart';
 import '../theme/app_tokens.dart';
+import '../utils/image_editor.dart';
 
 class PageDetailScreen extends StatefulWidget {
   final dynamic page;
@@ -294,7 +295,9 @@ class _PageDetailScreenState extends State<PageDetailScreen>
         if (result['isVideo'] == true) {
           pickedFile = await _picker.pickVideo(source: result['source']);
         } else {
-          pickedFile = await _picker.pickImage(source: result['source']);
+          pickedFile = await editPickedImage(
+            await _picker.pickImage(source: result['source']),
+          );
         }
         if (pickedFile != null) {
           setState(() => _mediaFile = File(pickedFile!.path));

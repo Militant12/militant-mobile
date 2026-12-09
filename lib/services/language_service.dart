@@ -20,6 +20,7 @@ class LanguageService extends ValueNotifier<Locale> {
 
   static final Map<String, Map<String, String>> _localizedValues = {
     'fr': {
+      'edit_image': 'Modifier l\'image',
       // General
       'app_title': 'Militant',
       'cancel': 'Annuler',
@@ -1178,6 +1179,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'email_not_verified': 'Merci de confirmer ton adresse e-mail via le lien reçu avant de te connecter.',
     },
     'en': {
+      'edit_image': 'Edit image',
       // General
       'app_title': 'Militant',
       'cancel': 'Cancel',
@@ -2317,6 +2319,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'email_not_verified': 'Please confirm your email address using the link sent to your inbox before signing in.',
     },
     'es': {
+      'edit_image': 'Editar imagen',
       // General
       'app_title': 'Militante',
       'cancel': 'Cancelar',
@@ -3471,6 +3474,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'email_not_verified': 'Confirma tu dirección de correo mediante el enlace recibido antes de iniciar sesión.',
     },
     'eo': {
+      'edit_image': 'Redakti bildon',
       'email_verification_sent_title': 'Konfirmu vian retadreson',
       'email_verification_sent_desc': 'Ni sendis konfirman ligilon al {email}. Malfermu ĝin por aktivigi vian konton antaŭ ol ensaluti.',
       'email_verification_resend_btn': 'Resendi la konfirman retpoŝton',

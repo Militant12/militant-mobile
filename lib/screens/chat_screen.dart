@@ -24,6 +24,7 @@ import '../utils/error_helper.dart';
 import '../widgets/common/common.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import '../utils/image_editor.dart';
 
 const Duration _privateChatPollInterval = Duration(seconds: 3);
 const Duration _privateTypingPollInterval = Duration(seconds: 3);
@@ -304,7 +305,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _pickAndSendWallpaper() async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
+    final picked = await editPickedImage(
+      await picker.pickImage(source: ImageSource.gallery),
+    );
     if (picked != null) {
       setState(() => _isSending = true);
       try {
@@ -1898,7 +1901,9 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _openCamera() async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(source: ImageSource.camera);
+      final picked = await editPickedImage(
+        await picker.pickImage(source: ImageSource.camera),
+      );
       if (picked != null) {
         await _previewAndSendMedia(picked);
       }

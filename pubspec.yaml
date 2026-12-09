@@ -60,6 +60,7 @@ dependencies:
   crypto: ^3.0.6
   cached_network_image: ^3.4.1
   package_info_plus: ^9.0.1
+  image_cropper: ^12.2.1
 
 dev_dependencies:
   flutter_test:

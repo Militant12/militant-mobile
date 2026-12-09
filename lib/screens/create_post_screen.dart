@@ -14,6 +14,7 @@ import '../utils/error_helper.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../theme/theme_context.dart';
+import '../utils/image_editor.dart';
 
 class CreatePostScreen extends StatefulWidget {
   final int? groupId;
@@ -254,7 +255,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         if (isVideo) {
           pickedFile = await _picker.pickVideo(source: source);
         } else {
-          pickedFile = await _picker.pickImage(source: source);
+          pickedFile = await editPickedImage(
+            await _picker.pickImage(source: source),
+          );
         }
 
         print('=== PICK MEDIA: Fichier sélectionné: ${pickedFile?.path} ===');
