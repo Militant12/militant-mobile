@@ -256,6 +256,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           pickedFile = await _picker.pickVideo(source: source);
         } else {
           pickedFile = await editPickedImage(
+          context,
             await _picker.pickImage(source: source),
           );
         }

@@ -296,6 +296,7 @@ class _PageDetailScreenState extends State<PageDetailScreen>
           pickedFile = await _picker.pickVideo(source: result['source']);
         } else {
           pickedFile = await editPickedImage(
+          context,
             await _picker.pickImage(source: result['source']),
           );
         }

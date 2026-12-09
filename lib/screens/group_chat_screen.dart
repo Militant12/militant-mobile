@@ -431,6 +431,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   Future<void> _pickAndSendWallpaper() async {
     final picker = ImagePicker();
     final picked = await editPickedImage(
+          context,
       await picker.pickImage(source: ImageSource.gallery),
     );
     if (picked != null) {
@@ -2061,6 +2062,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     try {
       final picker = ImagePicker();
       final picked = await editPickedImage(
+          context,
         await picker.pickImage(source: ImageSource.camera),
       );
       if (picked != null) {
