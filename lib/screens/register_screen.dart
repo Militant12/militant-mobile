@@ -55,6 +55,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             _buildLanguageTile('Français', 'fr'),
             _buildLanguageTile('English', 'en'),
             _buildLanguageTile('Español', 'es'),
+            _buildLanguageTile('Esperanto', 'eo'),
           ],
         ),
       ),

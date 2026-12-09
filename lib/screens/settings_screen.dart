@@ -55,9 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            '${LanguageService.instance.translate('language_title')} updated',
-          ),
+          content: Text(LanguageService.instance.translate('settings_updated')),
         ),
       );
     }
@@ -168,8 +166,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             context,
             icon: Icons.download,
             title: lang.translate('export_data_title'),
-            subtitle:
-                lang.translate('export_data_subtitle'),
+            subtitle: lang.translate('export_data_subtitle'),
             onTap: _exportData,
           ),
           _buildOption(
@@ -237,6 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _getLanguageName(String code) {
     if (code == 'en') return 'English';
     if (code == 'es') return 'Español';
+    if (code == 'eo') return 'Esperanto';
     return 'Français';
   }
 
@@ -269,12 +267,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(color: titleColor, fontSize: AppTokens.fontBodyLarge),
+                    style: TextStyle(
+                      color: titleColor,
+                      fontSize: AppTokens.fontBodyLarge,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(color: subtitleColor, fontSize: AppTokens.fontBodyMedium),
+                    style: TextStyle(
+                      color: subtitleColor,
+                      fontSize: AppTokens.fontBodyMedium,
+                    ),
                   ),
                 ],
               ),
@@ -359,6 +363,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildLanguageTile('Français', 'fr'),
             _buildLanguageTile('English', 'en'),
             _buildLanguageTile('Español', 'es'),
+            _buildLanguageTile('Esperanto', 'eo'),
           ],
         ),
       ),
@@ -530,9 +535,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         if (mounted) {
                           setState(() => isLoading = false);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(getFriendlyErrorMessage(e)),
-                            ),
+                            SnackBar(content: Text(getFriendlyErrorMessage(e))),
                           );
                         }
                       }
@@ -548,7 +551,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     )
                   : Text(
                       lang.translate('delete_account_confirm'),
-                      style: TextStyle(color: context.colors.onPrimaryContainer),
+                      style: TextStyle(
+                        color: context.colors.onPrimaryContainer,
+                      ),
                     ),
             ),
           ],
@@ -747,11 +752,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              getFriendlyErrorMessage(e, lang),
-            ),
-          ),
+          SnackBar(content: Text(getFriendlyErrorMessage(e, lang))),
         );
       }
     }
@@ -830,11 +831,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           else if (key == 'notifications_mentions')
             _mentions = !value;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(getFriendlyErrorMessage(e)),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(getFriendlyErrorMessage(e))));
       }
     }
   }
@@ -871,11 +870,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       } catch (_) {}
       if (mounted) {
         setState(() => _pushProvider = previousProvider);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(getFriendlyErrorMessage(e)),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(getFriendlyErrorMessage(e))));
       }
     } finally {
       if (mounted) {
@@ -948,7 +945,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               lang.translate(
                                 'notifications_provider_ntfy_subtitle',
                               ),
-                              style: const TextStyle(fontSize: AppTokens.fontBodySmall),
+                              style: const TextStyle(
+                                fontSize: AppTokens.fontBodySmall,
+                              ),
                             ),
                             value: PushProvider.ntfy,
                             activeColor: context.colors.primary,
@@ -975,7 +974,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               lang.translate(
                                 'notifications_provider_onesignal_subtitle',
                               ),
-                              style: const TextStyle(fontSize: AppTokens.fontBodySmall),
+                              style: const TextStyle(
+                                fontSize: AppTokens.fontBodySmall,
+                              ),
                             ),
                             value: PushProvider.onesignal,
                             activeColor: context.colors.primary,
@@ -1000,7 +1001,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               lang.translate(
                                 'notifications_provider_both_subtitle',
                               ),
-                              style: const TextStyle(fontSize: AppTokens.fontBodySmall),
+                              style: const TextStyle(
+                                fontSize: AppTokens.fontBodySmall,
+                              ),
                             ),
                             value: PushProvider.both,
                             activeColor: context.colors.primary,
@@ -1092,20 +1095,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              lang.translate('notification_test_sent'),
-            ),
-          ),
+          SnackBar(content: Text(lang.translate('notification_test_sent'))),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(getFriendlyErrorMessage(e)),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(getFriendlyErrorMessage(e))));
       }
     }
   }
@@ -1221,7 +1218,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(LanguageService.instance.translate('settings_updated')),
+            content: Text(
+              LanguageService.instance.translate('settings_updated'),
+            ),
             duration: const Duration(seconds: 1),
           ),
         );

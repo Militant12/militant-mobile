@@ -455,6 +455,7 @@ class _LoginScreenState extends State<LoginScreen> {
             _buildLanguageTile('Français', 'fr'),
             _buildLanguageTile('English', 'en'),
             _buildLanguageTile('Español', 'es'),
+            _buildLanguageTile('Esperanto', 'eo'),
           ],
         ),
       ),
