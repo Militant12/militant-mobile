@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de l'éditeur d'images (uCrop), alignées sur AppColors. -->
+<resources>
+    <color name="ucrop_color_widget">#FFADA4A6</color>
+    <color name="ucrop_color_widget_background">#FF141112</color>
+    <color name="ucrop_color_active_aspect_ratio">#FFFF6B6B</color>
+    <color name="ucrop_color_inactive_aspect_ratio">#FFADA4A6</color>
+    <color name="ucrop_color_active_controls_color">#FFFF6B6B</color>
+    <color name="ucrop_color_inactive_controls_color">#FFADA4A6</color>
+    <color name="ucrop_color_widget_rotate_angle">#FFADA4A6</color>
+    <color name="ucrop_color_widget_rotate_mid_line">#FFFF6B6B</color>
+    <color name="ucrop_color_widget_text">#FFFF6B6B</color>
+    <color name="ucrop_color_progress_wheel_line">#FF3A3335</color>
+</resources>
