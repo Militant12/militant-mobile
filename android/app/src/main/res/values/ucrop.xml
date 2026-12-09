@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Couleurs de l'éditeur d'images (uCrop), alignées sur AppColors. -->
+<!-- Éditeur d'images (uCrop), thème clair, aligné sur AppColors. -->
 <resources>
-    <color name="ucrop_color_widget">#FFADA4A6</color>
-    <color name="ucrop_color_widget_background">#FF141112</color>
-    <color name="ucrop_color_active_aspect_ratio">#FFFF6B6B</color>
-    <color name="ucrop_color_inactive_aspect_ratio">#FFADA4A6</color>
-    <color name="ucrop_color_active_controls_color">#FFFF6B6B</color>
-    <color name="ucrop_color_inactive_controls_color">#FFADA4A6</color>
-    <color name="ucrop_color_widget_rotate_angle">#FFADA4A6</color>
-    <color name="ucrop_color_widget_rotate_mid_line">#FFFF6B6B</color>
-    <color name="ucrop_color_widget_text">#FFFF6B6B</color>
-    <color name="ucrop_color_progress_wheel_line">#FF3A3335</color>
+    <color name="militant_ucrop_strip">#FFFFFFFF</color>
+    <color name="ucrop_color_widget">#FF5F5759</color>
+    <color name="ucrop_color_widget_active">#FF141112</color>
+    <color name="ucrop_color_widget_background">#FFF3F1F1</color>
+    <color name="ucrop_color_active_aspect_ratio">#FFB01B1B</color>
+    <color name="ucrop_color_inactive_aspect_ratio">#FF5F5759</color>
+    <color name="ucrop_color_active_controls_color">#FFB01B1B</color>
+    <color name="ucrop_color_inactive_controls_color">#FF5F5759</color>
+    <color name="ucrop_color_widget_rotate_angle">#FF5F5759</color>
+    <color name="ucrop_color_widget_rotate_mid_line">#FFB01B1B</color>
+    <color name="ucrop_color_widget_text">#FFB01B1B</color>
+    <color name="ucrop_color_progress_wheel_line">#FFE4DFE0</color>
 </resources>

@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -25,6 +26,7 @@ class MainActivity : FlutterActivity() {
     private val TWA_CHANNEL = "com.militant.militant_flutter/twa"
     private val NOTIF_CHANNEL = "com.militant.militant_flutter/notifications"
     private val CALLS_CHANNEL = "com.militant.militant_flutter/calls"
+    private val IMAGE_EDITOR_CHANNEL = "com.militant.militant_flutter/image_editor"
     private var callsChannel: MethodChannel? = null
     private var notifChannel: MethodChannel? = null
     private var pendingIncomingCallPayload: HashMap<String, Any?>? = null
@@ -48,6 +50,29 @@ class MainActivity : FlutterActivity() {
 
         // Créer les canaux de notification Android
         createNotificationChannels()
+
+        // Thème de l'éditeur d'images : uCrop lit ses couleurs dans les
+        // ressources, qui suivent le mode nuit imposé ici.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, IMAGE_EDITOR_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setNightMode" -> {
+                        val dark = call.argument<Boolean>("dark") ?: true
+                        AppCompatDelegate.setDefaultNightMode(
+                            if (dark) AppCompatDelegate.MODE_NIGHT_YES
+                            else AppCompatDelegate.MODE_NIGHT_NO
+                        )
+                        result.success(null)
+                    }
+                    "resetNightMode" -> {
+                        AppCompatDelegate.setDefaultNightMode(
+                            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                        )
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         // Canal TWA
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TWA_CHANNEL)
