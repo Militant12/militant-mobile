@@ -21,6 +21,7 @@ class LanguageService extends ValueNotifier<Locale> {
   static final Map<String, Map<String, String>> _localizedValues = {
     'fr': {
       'edit_image': 'Modifier l\'image',
+      'login_invalid_credentials': 'Nom d\'utilisateur ou mot de passe incorrect.',
       // General
       'app_title': 'Militant',
       'cancel': 'Annuler',
@@ -1180,6 +1181,7 @@ class LanguageService extends ValueNotifier<Locale> {
     },
     'en': {
       'edit_image': 'Edit image',
+      'login_invalid_credentials': 'Incorrect username or password.',
       // General
       'app_title': 'Militant',
       'cancel': 'Cancel',
@@ -2320,6 +2322,7 @@ class LanguageService extends ValueNotifier<Locale> {
     },
     'es': {
       'edit_image': 'Editar imagen',
+      'login_invalid_credentials': 'Nombre de usuario o contraseña incorrectos.',
       // General
       'app_title': 'Militante',
       'cancel': 'Cancelar',
@@ -3475,6 +3478,7 @@ class LanguageService extends ValueNotifier<Locale> {
     },
     'eo': {
       'edit_image': 'Redakti bildon',
+      'login_invalid_credentials': 'Uzantnomo aŭ pasvorto malĝusta.',
       'email_verification_sent_title': 'Konfirmu vian retadreson',
       'email_verification_sent_desc': 'Ni sendis konfirman ligilon al {email}. Malfermu ĝin por aktivigi vian konton antaŭ ol ensaluti.',
       'email_verification_resend_btn': 'Resendi la konfirman retpoŝton',

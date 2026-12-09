@@ -182,6 +182,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Le serveur refuse la connexion (HTTP 400/401) : identifiants incorrects.
+  bool _isInvalidCredentials(Object error) {
+    final text = error.toString();
+    return text.contains('Invalid credentials') ||
+        RegExp(r'Erreur 40[01]:').hasMatch(text);
+  }
+
   Future<void> _login() async {
     setState(() {
       _isLoading = true;
@@ -276,7 +283,9 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       await _restoreFallbackAccount(previousAccount);
       setState(() {
-        _errorMessage = getFriendlyErrorMessage(e);
+        _errorMessage = _isInvalidCredentials(e)
+            ? LanguageService.instance.translate('login_invalid_credentials')
+            : getFriendlyErrorMessage(e);
       });
     } finally {
       setState(() {
