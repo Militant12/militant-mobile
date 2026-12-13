@@ -61,6 +61,9 @@ dependencies:
   cached_network_image: ^3.4.1
   package_info_plus: ^9.0.1
   image_cropper: ^12.2.1
+  matrix: ^12.0.1
+  vodozemac: ^0.8.0
+  sqflite: ^2.4.2
 
 dev_dependencies:
   flutter_test:

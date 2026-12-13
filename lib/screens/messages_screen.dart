@@ -7,6 +7,7 @@ import '../widgets/common/common.dart';
 import 'chat_screen.dart';
 import 'group_chat_screen.dart';
 import 'create_message_group_screen.dart';
+import 'matrix_e2ee_tab.dart';
 import '../utils/error_helper.dart';
 import 'discovery_screen.dart';
 import '../theme/app_tokens.dart';
@@ -32,8 +33,9 @@ class _MessagesScreenState extends State<MessagesScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
+      if (!mounted) return;
       setState(() {}); // Rebuild to show/hide FAB
     });
     _loadConversations();
@@ -193,18 +195,20 @@ class _MessagesScreenState extends State<MessagesScreen>
               tabs: [
                 Tab(text: lang.translate('discussions')),
                 Tab(text: lang.translate('groups_title')),
+                Tab(text: lang.translate('matrix_e2ee_tab')),
               ],
             ),
           ),
           body: Column(
             children: [
-              _buildSearchBar(lang),
+              if (_tabController.index != 2) _buildSearchBar(lang),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
                   children: [
                     _buildConversationsList(_conversations, isPrivate: true),
                     _buildConversationsList(_groupConversations, isPrivate: false),
+                    const MatrixE2eeTab(),
                   ],
                 ),
               ),

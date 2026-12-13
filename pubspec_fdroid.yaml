@@ -36,6 +36,9 @@ dependencies:
   font_awesome_flutter: ^10.8.0
   crypto: ^3.0.6
   cached_network_image: ^3.4.1
+  matrix: ^12.0.1
+  vodozemac: ^0.8.0
+  sqflite: ^2.4.2
 
 dev_dependencies:
   flutter_test:

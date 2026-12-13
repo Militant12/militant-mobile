@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_service.dart';
+import 'matrix_messaging_service.dart';
 
 class SavedAccount {
   final String id;
@@ -133,9 +134,11 @@ class AccountSwitcherService {
     await _saveAccounts(
       accounts.where((account) => account.id != accountId).toList(),
     );
+    await MatrixMessagingService.instance.purgeAccountData(accountId);
   }
 
   static Future<void> activateAccount(SavedAccount account) async {
+    await MatrixMessagingService.instance.reset();
     await ApiService.setActiveSession(
       baseUrl: account.baseUrl,
       token: account.token,
