@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../services/language_service.dart';
+import '../services/matrix_messaging_service.dart';
 import '../theme/theme_context.dart';
 import '../widgets/common/common.dart';
 import 'chat_screen.dart';
@@ -33,16 +34,23 @@ class _MessagesScreenState extends State<MessagesScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
       if (!mounted) return;
       setState(() {}); // Rebuild to show/hide FAB
     });
     _loadConversations();
+    MatrixMessagingService.instance.addListener(_onMatrixChanged);
+    MatrixMessagingService.instance.ensureConnected();
+  }
+
+  void _onMatrixChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    MatrixMessagingService.instance.removeListener(_onMatrixChanged);
     _tabController.dispose();
     _searchController.dispose();
     _debounce?.cancel();
@@ -195,20 +203,18 @@ class _MessagesScreenState extends State<MessagesScreen>
               tabs: [
                 Tab(text: lang.translate('discussions')),
                 Tab(text: lang.translate('groups_title')),
-                Tab(text: lang.translate('matrix_e2ee_tab')),
               ],
             ),
           ),
           body: Column(
             children: [
-              if (_tabController.index != 2) _buildSearchBar(lang),
+              _buildSearchBar(lang),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
                   children: [
                     _buildConversationsList(_conversations, isPrivate: true),
-                    _buildConversationsList(_groupConversations, isPrivate: false),
-                    const MatrixE2eeTab(),
+                    _buildUnifiedGroupsTab(),
                   ],
                 ),
               ),
@@ -513,6 +519,72 @@ class _MessagesScreenState extends State<MessagesScreen>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildUnifiedGroupsTab() {
+    final matrixRooms = (MatrixMessagingService.instance.client?.rooms ?? const [])
+        .where((room) {
+          if (_searchQuery.trim().isEmpty) return true;
+          return room
+              .getLocalizedDisplayname()
+              .toLowerCase()
+              .contains(_searchQuery.trim().toLowerCase());
+        })
+        .toList();
+
+    if (matrixRooms.isEmpty) {
+      return _buildConversationsList(_groupConversations, isPrivate: false);
+    }
+
+    return Column(
+      children: [
+        for (final room in matrixRooms)
+          ListTile(
+            leading: CircleAvatar(
+              child: Text(
+                (room.getLocalizedDisplayname().isNotEmpty
+                        ? room.getLocalizedDisplayname()[0]
+                        : 'M')
+                    .toUpperCase(),
+              ),
+            ),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    room.getLocalizedDisplayname(),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: context.colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'E2EE',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: context.colors.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => MatrixRoomScreen(room: room)),
+              );
+            },
+          ),
+        Expanded(
+          child: _buildConversationsList(_groupConversations, isPrivate: false),
+        ),
+      ],
     );
   }
 

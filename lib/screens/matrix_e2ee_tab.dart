@@ -7,6 +7,7 @@ import '../services/language_service.dart';
 import '../services/matrix_messaging_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/error_helper.dart';
+import '../widgets/audio_recorder_widget.dart';
 
 class MatrixE2eeTab extends StatefulWidget {
   const MatrixE2eeTab({super.key});
@@ -237,6 +238,7 @@ class MatrixRoomScreen extends StatefulWidget {
 class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
   final _textCtrl = TextEditingController();
   mx.Timeline? _timeline;
+  bool _isRecording = false;
 
   @override
   void initState() {
@@ -375,32 +377,66 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
             ),
           ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.attach_file),
-                    onPressed: _pickAndSendFile,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _textCtrl,
-                      decoration: InputDecoration(
-                        hintText: lang.translate('matrix_e2ee_placeholder'),
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
+            child: _isRecording
+                ? AudioRecorderWidget(
+                    onRecordingComplete: (audioFile) async {
+                      if (mounted) setState(() => _isRecording = false);
+                      final lang = LanguageService.instance;
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await MatrixMessagingService.instance.sendFile(
+                          widget.room.id,
+                          audioFile,
+                          'voice_${DateTime.now().millisecondsSinceEpoch}.m4a',
+                        );
+                      } catch (e) {
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(getFriendlyErrorMessage(e, lang)),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    onCancel: () {
+                      if (mounted) setState(() => _isRecording = false);
+                    },
+                  )
+                : Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.attach_file),
+                          onPressed: _pickAndSendFile,
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: _textCtrl,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: lang.translate('matrix_e2ee_placeholder'),
+                              border: const OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        if (_textCtrl.text.trim().isEmpty)
+                          IconButton(
+                            tooltip: lang.translate('record_audio'),
+                            icon: Icon(Icons.mic, color: colors.primary),
+                            onPressed: () => setState(() => _isRecording = true),
+                          )
+                        else
+                          IconButton(
+                            icon: Icon(Icons.send, color: colors.primary),
+                            onPressed: _sendCurrentText,
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.send),
-                    onPressed: _sendCurrentText,
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),

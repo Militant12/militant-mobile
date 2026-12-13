@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import '../services/api_service.dart';
 import '../services/language_service.dart';
+import '../services/matrix_messaging_service.dart';
 import '../theme/theme_context.dart';
 import '../utils/error_helper.dart';
 
@@ -18,6 +19,7 @@ class _CreateMessageGroupScreenState extends State<CreateMessageGroupScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   bool _isLoading = false;
+  bool _isEncrypted = false;
   File? _imageFile;
   final _picker = ImagePicker();
 
@@ -48,6 +50,28 @@ class _CreateMessageGroupScreenState extends State<CreateMessageGroupScreen> {
     setState(() => _isLoading = true);
 
     try {
+      if (_isEncrypted) {
+        await MatrixMessagingService.instance.ensureConnected();
+        if (MatrixMessagingService.instance.state !=
+            MatrixConnectionState.connected) {
+          throw Exception(
+            LanguageService.instance.translate('matrix_e2ee_unconfigured'),
+          );
+        }
+        final roomId = await MatrixMessagingService.instance.createEncryptedRoom(
+          name: _nameController.text.trim(),
+        );
+        if (mounted) {
+          Navigator.pop(context, roomId);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(LanguageService.instance.translate('group_created')),
+            ),
+          );
+        }
+        return;
+      }
+
       final api = await ApiService.getInstance();
       
       String avatarUrl = 'default.svg';
@@ -151,7 +175,20 @@ class _CreateMessageGroupScreenState extends State<CreateMessageGroupScreen> {
               },
               autofocus: true,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(lang.translate('matrix_e2ee_toggle_label')),
+              subtitle: Text(
+                lang.translate('matrix_e2ee_toggle_hint'),
+                style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+              ),
+              value: _isEncrypted,
+              onChanged: _isLoading
+                  ? null
+                  : (val) => setState(() => _isEncrypted = val),
+            ),
+            const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _isLoading ? null : _createGroup,
               child: _isLoading
