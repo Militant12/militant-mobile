@@ -156,6 +156,28 @@ class _MatrixE2eeTabState extends State<MatrixE2eeTab> {
             final rooms = client.rooms;
             return Column(
               children: [
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: colors.primary.withValues(alpha: 0.25)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.science_outlined, size: 16, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          lang.translate('matrix_e2ee_beta'),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
@@ -497,7 +519,16 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.room.getLocalizedDisplayname()),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.room.getLocalizedDisplayname()),
+            Text(
+              lang.translate('matrix_e2ee_beta'),
+              style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.group_outlined),
@@ -548,12 +579,18 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
                               ),
                             ),
                           const SizedBox(height: 2),
-                          Text(
-                            ev.body,
-                            style: TextStyle(
-                              color: isSelf ? Colors.white : colors.onSurface,
+                          if (ev.messageType == mx.MessageTypes.Image ||
+                              ev.messageType == mx.MessageTypes.Video ||
+                              ev.messageType == mx.MessageTypes.Audio ||
+                              ev.messageType == mx.MessageTypes.File)
+                            _MatrixMediaPreview(event: ev, isSelf: isSelf)
+                          else
+                            Text(
+                              ev.body,
+                              style: TextStyle(
+                                color: isSelf ? Colors.white : colors.onSurface,
+                              ),
                             ),
-                          ),
                           const SizedBox(height: 2),
                           Text(
                             timeStr,
@@ -717,6 +754,100 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MatrixMediaPreview extends StatefulWidget {
+  final mx.Event event;
+  final bool isSelf;
+
+  const _MatrixMediaPreview({required this.event, required this.isSelf});
+
+  @override
+  State<_MatrixMediaPreview> createState() => _MatrixMediaPreviewState();
+}
+
+class _MatrixMediaPreviewState extends State<_MatrixMediaPreview> {
+  static final Map<String, Uint8List> _imageCache = {};
+  Uint8List? _bytes;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.event.messageType == mx.MessageTypes.Image) {
+      _loadImage();
+    }
+  }
+
+  Future<void> _loadImage() async {
+    final cached = _imageCache[widget.event.eventId];
+    if (cached != null) {
+      _bytes = cached;
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      final file = await widget.event.downloadAndDecryptAttachment();
+      _imageCache[widget.event.eventId] = file.bytes;
+      if (mounted) {
+        setState(() {
+          _bytes = file.bytes;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = widget.isSelf ? Colors.white : Theme.of(context).colorScheme.onSurface;
+    if (widget.event.messageType == mx.MessageTypes.Image) {
+      if (_bytes != null) {
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240, maxWidth: 240),
+            child: Image.memory(_bytes!, fit: BoxFit.contain),
+          ),
+        );
+      }
+      if (_loading) {
+        return const SizedBox(
+          width: 32,
+          height: 32,
+          child: Padding(
+            padding: EdgeInsets.all(6),
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        );
+      }
+    }
+
+    final icon = switch (widget.event.messageType) {
+      mx.MessageTypes.Video => Icons.videocam_outlined,
+      mx.MessageTypes.Audio => Icons.audiotrack_outlined,
+      mx.MessageTypes.Image => Icons.image_outlined,
+      _ => Icons.insert_drive_file_outlined,
+    };
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: fg),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            widget.event.body,
+            style: TextStyle(color: fg, decoration: TextDecoration.underline),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }
