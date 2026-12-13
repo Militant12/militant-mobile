@@ -15,8 +15,10 @@ import '../widgets/full_screen_image_page.dart';
 import '../utils/date_formatter.dart';
 import '../services/api_service.dart';
 import '../services/language_service.dart';
+import '../services/matrix_messaging_service.dart';
 import '../services/media_download_service.dart';
 import 'call_screen.dart';
+import 'matrix_e2ee_tab.dart';
 import '../widgets/linkable_text.dart';
 import '../widgets/incoming_call_banner.dart';
 import '../widgets/signal_typing_indicator.dart';
@@ -738,6 +740,62 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Future<void> _openE2eeWithContact() async {
+    final lang = LanguageService.instance;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final mxService = MatrixMessagingService.instance;
+      await mxService.ensureConnected();
+      if (!mounted) return;
+      final client = mxService.client;
+      if (client == null || mxService.state != MatrixConnectionState.connected) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(lang.translate('matrix_e2ee_unconfigured'))),
+        );
+        return;
+      }
+
+      final prefix = '@u_${widget.userId}:';
+      final existing = client.rooms.where((r) {
+        final parts = r.getParticipants();
+        return parts.length <= 2 && parts.any((p) => p.id.startsWith(prefix));
+      }).toList();
+
+      if (existing.isNotEmpty) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => MatrixRoomScreen(room: existing.first)),
+        );
+        return;
+      }
+
+      final domain = client.userID?.split(':').last;
+      final roomId = await mxService.createEncryptedRoom(
+        name: _contactUsername,
+      );
+      if (!mounted) return;
+      final room = client.getRoomById(roomId);
+      if (room != null) {
+        if (domain != null && domain.isNotEmpty) {
+          try {
+            await room.invite('@u_${widget.userId}:$domain');
+          } catch (_) {}
+        }
+        if (!mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => MatrixRoomScreen(room: room)),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(getFriendlyErrorMessage(e, lang))),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -761,6 +819,11 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.lock_outline),
+            tooltip: 'E2EE',
+            onPressed: _openE2eeWithContact,
+          ),
           // Bouton appel audio
           IconButton(
             icon: const Icon(Icons.call),

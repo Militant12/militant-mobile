@@ -195,6 +195,23 @@ class _MessagesScreenState extends State<MessagesScreen>
             title: Text(lang.translate('messages_title')),
             titleTextStyle: context.text.headlineMedium,
             centerTitle: false,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.lock_outline),
+                tooltip: 'E2EE',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => Scaffold(
+                        appBar: AppBar(title: const Text('E2EE')),
+                        body: const MatrixE2eeTab(),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
             bottom: TabBar(
               controller: _tabController,
               indicatorColor: context.colors.primary,
