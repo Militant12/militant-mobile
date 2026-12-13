@@ -50,7 +50,7 @@ class _CreateMessageGroupScreenState extends State<CreateMessageGroupScreen> {
     setState(() => _isLoading = true);
 
     try {
-      if (_isEncrypted) {
+      if (kMatrixE2eeEnabled && _isEncrypted) {
         await MatrixMessagingService.instance.ensureConnected();
         if (MatrixMessagingService.instance.state !=
             MatrixConnectionState.connected) {
@@ -175,19 +175,21 @@ class _CreateMessageGroupScreenState extends State<CreateMessageGroupScreen> {
               },
               autofocus: true,
             ),
-            const SizedBox(height: 16),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(lang.translate('matrix_e2ee_toggle_label')),
-              subtitle: Text(
-                lang.translate('matrix_e2ee_toggle_hint'),
-                style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+            if (kMatrixE2eeEnabled) ...[
+              const SizedBox(height: 16),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(lang.translate('matrix_e2ee_toggle_label')),
+                subtitle: Text(
+                  lang.translate('matrix_e2ee_toggle_hint'),
+                  style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                ),
+                value: _isEncrypted,
+                onChanged: _isLoading
+                    ? null
+                    : (val) => setState(() => _isEncrypted = val),
               ),
-              value: _isEncrypted,
-              onChanged: _isLoading
-                  ? null
-                  : (val) => setState(() => _isEncrypted = val),
-            ),
+            ],
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _isLoading ? null : _createGroup,

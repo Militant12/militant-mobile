@@ -23,13 +23,17 @@ class _MatrixE2eeTabState extends State<MatrixE2eeTab> {
   @override
   void initState() {
     super.initState();
-    _service.addListener(_onServiceChanged);
-    _service.ensureConnected();
+    if (kMatrixE2eeEnabled) {
+      _service.addListener(_onServiceChanged);
+      _service.ensureConnected();
+    }
   }
 
   @override
   void dispose() {
-    _service.removeListener(_onServiceChanged);
+    if (kMatrixE2eeEnabled) {
+      _service.removeListener(_onServiceChanged);
+    }
     super.dispose();
   }
 

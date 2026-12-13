@@ -40,8 +40,10 @@ class _MessagesScreenState extends State<MessagesScreen>
       setState(() {}); // Rebuild to show/hide FAB
     });
     _loadConversations();
-    MatrixMessagingService.instance.addListener(_onMatrixChanged);
-    MatrixMessagingService.instance.ensureConnected();
+    if (kMatrixE2eeEnabled) {
+      MatrixMessagingService.instance.addListener(_onMatrixChanged);
+      MatrixMessagingService.instance.ensureConnected();
+    }
   }
 
   void _onMatrixChanged() {
@@ -50,7 +52,9 @@ class _MessagesScreenState extends State<MessagesScreen>
 
   @override
   void dispose() {
-    MatrixMessagingService.instance.removeListener(_onMatrixChanged);
+    if (kMatrixE2eeEnabled) {
+      MatrixMessagingService.instance.removeListener(_onMatrixChanged);
+    }
     _tabController.dispose();
     _searchController.dispose();
     _debounce?.cancel();
@@ -196,33 +200,34 @@ class _MessagesScreenState extends State<MessagesScreen>
             titleTextStyle: context.text.headlineMedium,
             centerTitle: false,
             actions: [
-              PopupMenuButton<String>(
-                onSelected: (value) {
-                  if (value == 'e2ee') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => Scaffold(
-                          appBar: AppBar(title: const Text('E2EE')),
-                          body: const MatrixE2eeTab(),
+              if (kMatrixE2eeEnabled)
+                PopupMenuButton<String>(
+                  onSelected: (value) {
+                    if (value == 'e2ee') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => Scaffold(
+                            appBar: AppBar(title: const Text('E2EE')),
+                            body: const MatrixE2eeTab(),
+                          ),
                         ),
+                      );
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem<String>(
+                      value: 'e2ee',
+                      child: Row(
+                        children: [
+                          const Icon(Icons.lock_outline),
+                          const SizedBox(width: 12),
+                          Text('${lang.translate('matrix_e2ee_toggle_label')} (Bêta)'),
+                        ],
                       ),
-                    );
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem<String>(
-                    value: 'e2ee',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.lock_outline),
-                        const SizedBox(width: 12),
-                        Text('${lang.translate('matrix_e2ee_toggle_label')} (Bêta)'),
-                      ],
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
             bottom: TabBar(
               controller: _tabController,
@@ -552,6 +557,10 @@ class _MessagesScreenState extends State<MessagesScreen>
   }
 
   Widget _buildUnifiedGroupsTab() {
+    if (!kMatrixE2eeEnabled) {
+      return _buildConversationsList(_groupConversations, isPrivate: false);
+    }
+
     final matrixRooms = (MatrixMessagingService.instance.client?.rooms ?? const [])
         .where((room) {
           if (_searchQuery.trim().isEmpty) return true;

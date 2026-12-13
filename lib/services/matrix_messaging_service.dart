@@ -11,6 +11,14 @@ import 'package:flutter_vodozemac/flutter_vodozemac.dart' as vod;
 import 'account_switcher_service.dart';
 import 'api_service.dart';
 
+/// Feature flag global pour la messagerie chiffree Matrix (E2EE) sur mobile.
+/// Desactive par defaut (prevu apres janvier) ; activable en developpement via
+/// `--dart-define=ENABLE_MATRIX_E2EE=true` ou en passant `defaultValue` a `true`.
+const bool kMatrixE2eeEnabled = bool.fromEnvironment(
+  'ENABLE_MATRIX_E2EE',
+  defaultValue: false,
+);
+
 enum MatrixConnectionState {
   disconnected,
   connecting,
@@ -52,6 +60,9 @@ class MatrixMessagingService extends ChangeNotifier {
       'matrix_media_${accountHash(accountId)}';
 
   Future<void> ensureConnected() async {
+    if (!kMatrixE2eeEnabled) {
+      return;
+    }
     if (_connectingFuture != null) {
       return _connectingFuture;
     }
