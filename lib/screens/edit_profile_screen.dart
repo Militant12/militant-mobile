@@ -8,6 +8,7 @@ import 'dart:io';
 import '../utils/error_helper.dart';
 import '../theme/theme_context.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/fediverse_social_icon.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -337,6 +338,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     label: 'Pixelfed',
                     hint: '@username@pixelfed.social',
                     icon: Icons.photo_camera_outlined,
+                    fediverseKey: 'pixelfed',
                     inputColor: inputColor,
                     labelColor: labelColor,
                     borderColor: borderColor,
@@ -346,6 +348,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     label: 'Loops',
                     hint: '@username@loops.video',
                     icon: Icons.loop,
+                    fediverseKey: 'loops',
                     inputColor: inputColor,
                     labelColor: labelColor,
                     borderColor: borderColor,
@@ -355,6 +358,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     label: 'Misskey',
                     hint: '@username@misskey.io',
                     icon: Icons.auto_awesome,
+                    fediverseKey: 'misskey',
                     inputColor: inputColor,
                     labelColor: labelColor,
                     borderColor: borderColor,
@@ -362,8 +366,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildSocialField(
                     controller: _lemmyController,
                     label: 'Lemmy',
-                    hint: '@username@lemmy.world',
+                    hint: '@username@lemmy.ml',
                     icon: Icons.forum_outlined,
+                    fediverseKey: 'lemmy',
                     inputColor: inputColor,
                     labelColor: labelColor,
                     borderColor: borderColor,
@@ -371,8 +376,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildSocialField(
                     controller: _friendicaController,
                     label: 'Friendica',
-                    hint: '@username@libranet.de',
+                    hint: '@username@squeet.me',
                     icon: Icons.groups_outlined,
+                    fediverseKey: 'friendica',
                     inputColor: inputColor,
                     labelColor: labelColor,
                     borderColor: borderColor,
@@ -401,6 +407,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required String label,
     required String hint,
     required IconData icon,
+    String? fediverseKey,
     required Color? inputColor,
     required Color labelColor,
     required Color borderColor,
@@ -413,7 +420,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          prefixIcon: Icon(icon, color: labelColor),
+          prefixIcon: fediverseKey != null
+              ? Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: FediverseSocialIcons.buildIcon(fediverseKey, size: 22),
+                )
+              : Icon(icon, color: labelColor),
         ),
       ),
     );

@@ -12,6 +12,7 @@ import '../widgets/profile_stories.dart';
 import '../widgets/militant_badge.dart';
 import '../widgets/technician_badge.dart';
 import '../widgets/status_picker.dart';
+import '../widgets/fediverse_social_icon.dart';
 import '../services/user_status_service.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
@@ -1494,7 +1495,9 @@ class ProfileScreenState extends State<ProfileScreen>
             tooltip: socialKey == 'website'
                 ? LanguageService.instance.translate('website_label')
                 : socialKey[0].toUpperCase() + socialKey.substring(1),
-            icon: Icon(social['icon'] as IconData, size: 24),
+            icon: FediverseSocialIcons.networks.containsKey(socialKey)
+                ? FediverseSocialIcons.buildIcon(socialKey, size: 22)
+                : Icon(social['icon'] as IconData, size: 24),
             color: context.colors.onPrimaryContainer,
             onPressed: () async {
               try {
@@ -1511,18 +1514,26 @@ class ProfileScreenState extends State<ProfileScreen>
                       ? rawValue.substring(1)
                       : rawValue;
                   final parts = cleaned.split('@');
+                  final meta = FediverseSocialIcons.networks[socialKey];
+                  String? userRaw;
+                  String? hostPart;
                   if (parts.length == 2 &&
                       parts[0].isNotEmpty &&
                       hostRegex.hasMatch(parts[1])) {
-                    final userPart = Uri.encodeComponent(parts[0]);
-                    final hostPart = parts[1];
-                    if (socialKey == 'lemmy') {
-                      urlString = 'https://$hostPart/u/$userPart';
-                    } else if (socialKey == 'friendica') {
-                      urlString = 'https://$hostPart/profile/$userPart';
-                    } else {
-                      urlString = 'https://$hostPart/@$userPart';
-                    }
+                    userRaw = parts[0];
+                    hostPart = parts[1];
+                  } else if (parts.length == 1 &&
+                      parts[0].isNotEmpty &&
+                      meta != null) {
+                    userRaw = parts[0];
+                    hostPart = meta.defaultHost;
+                  }
+                  if (userRaw != null && hostPart != null) {
+                    final userPart = Uri.encodeComponent(userRaw);
+                    final path = meta != null
+                        ? meta.pathTemplate.replaceAll('{user}', userPart)
+                        : '/@$userPart';
+                    urlString = 'https://$hostPart$path';
                   }
                 } else if (socialKey == 'website') {
                   urlString = 'https://$rawValue';
