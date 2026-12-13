@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:matrix/matrix.dart' as mx;
 
 import '../services/language_service.dart';
@@ -239,6 +240,9 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
   final _textCtrl = TextEditingController();
   mx.Timeline? _timeline;
   bool _isRecording = false;
+  mx.Event? _replyingTo;
+  mx.Event? _editingEvent;
+  DateTime _lastTypingSent = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
@@ -305,7 +309,18 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
     if (text.isEmpty) return;
     final lang = LanguageService.instance;
     try {
-      await MatrixMessagingService.instance.sendText(widget.room.id, text);
+      widget.room.setTyping(false).ignore();
+      if (_editingEvent != null) {
+        final targetId = _editingEvent!.eventId;
+        setState(() => _editingEvent = null);
+        await widget.room.sendTextEvent(text, editEventId: targetId);
+      } else if (_replyingTo != null) {
+        final replyEv = _replyingTo!;
+        setState(() => _replyingTo = null);
+        await widget.room.sendTextEvent(text, inReplyTo: replyEv);
+      } else {
+        await MatrixMessagingService.instance.sendText(widget.room.id, text);
+      }
       if (mounted) {
         _textCtrl.clear();
       }
@@ -318,19 +333,181 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
     }
   }
 
+  Future<void> _showMessageActions(mx.Event ev, bool isSelf) async {
+    final lang = LanguageService.instance;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.reply),
+              title: Text(lang.translate('reply')),
+              onTap: () {
+                Navigator.pop(ctx);
+                setState(() {
+                  _editingEvent = null;
+                  _replyingTo = ev;
+                });
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.check_circle_outline),
+              title: const Text('✓'),
+              onTap: () async {
+                Navigator.pop(ctx);
+                await widget.room.sendReaction(ev.eventId, '✓');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy),
+              title: Text(lang.translate('copy')),
+              onTap: () async {
+                Navigator.pop(ctx);
+                await Clipboard.setData(ClipboardData(text: ev.body));
+              },
+            ),
+            if (isSelf) ...[
+              ListTile(
+                leading: const Icon(Icons.edit),
+                title: Text(lang.translate('edit')),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  setState(() {
+                    _replyingTo = null;
+                    _editingEvent = ev;
+                    _textCtrl.text = ev.body;
+                  });
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_outline, color: Colors.red),
+                title: Text(
+                  lang.translate('delete'),
+                  style: const TextStyle(color: Colors.red),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  await ev.redactEvent();
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showMembersDialog() async {
+    final participants = widget.room.getParticipants();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('${LanguageService.instance.translate('members')} (${participants.length})'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: participants.length,
+            itemBuilder: (_, i) {
+              final p = participants[i];
+              return ListTile(
+                dense: true,
+                title: Text(p.calcDisplayname()),
+                subtitle: Text(p.id, maxLines: 1, overflow: TextOverflow.ellipsis),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(LanguageService.instance.translate('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showRoomSettingsDialog() async {
+    final lang = LanguageService.instance;
+    final ctrl = TextEditingController(text: widget.room.getLocalizedDisplayname());
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(lang.translate('group_settings')),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(labelText: lang.translate('matrix_e2ee_room_name')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'leave'),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text(lang.translate('leave')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, null),
+            child: Text(lang.translate('cancel')),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, 'rename'),
+            child: Text(lang.translate('save')),
+          ),
+        ],
+      ),
+    );
+    if (action == 'rename' && ctrl.text.trim().isNotEmpty) {
+      await widget.room.setName(ctrl.text.trim());
+    } else if (action == 'leave') {
+      await widget.room.leave();
+      if (mounted) Navigator.of(context).maybePop();
+    }
+    ctrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = LanguageService.instance;
     final colors = context.colors;
-    final events = (_timeline?.events ?? const <mx.Event>[])
-        .where((e) => e.type == mx.EventTypes.Message)
+    final allEvents = _timeline?.events ?? const <mx.Event>[];
+    final reactionsMap = <String, Map<String, int>>{};
+    for (final e in allEvents) {
+      if (e.type == mx.EventTypes.Reaction) {
+        final rel = e.content['m.relates_to'];
+        if (rel is Map && rel['event_id'] is String && rel['key'] is String) {
+          final targetId = rel['event_id'] as String;
+          final key = rel['key'] as String;
+          final map = reactionsMap.putIfAbsent(targetId, () => <String, int>{});
+          map[key] = (map[key] ?? 0) + 1;
+        }
+      }
+    }
+
+    final events = allEvents
+        .where((e) => e.type == mx.EventTypes.Message && !e.redacted)
         .toList()
         .reversed
+        .toList();
+
+    final typingUsers = widget.room.typingUsers
+        .where((u) => u.id != widget.room.client.userID)
+        .map((u) => u.calcDisplayname())
         .toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.room.getLocalizedDisplayname()),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.group_outlined),
+            onPressed: _showMembersDialog,
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: _showRoomSettingsDialog,
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -341,41 +518,133 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
               itemBuilder: (context, index) {
                 final ev = events[index];
                 final isSelf = ev.senderId == widget.room.client.userID;
+                final senderName = ev.senderFromMemoryOrFallback.calcDisplayname();
+                final rx = reactionsMap[ev.eventId];
+                final timeStr =
+                    '${ev.originServerTs.hour.toString().padLeft(2, '0')}:${ev.originServerTs.minute.toString().padLeft(2, '0')}';
                 return Align(
                   alignment: isSelf ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelf
-                          ? Theme.of(context).colorScheme.primary
-                          : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ev.senderId,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isSelf ? Colors.white70 : colors.onSurfaceVariant,
+                  child: GestureDetector(
+                    onLongPress: () => _showMessageActions(ev, isSelf),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelf
+                            ? Theme.of(context).colorScheme.primary
+                            : colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!isSelf)
+                            Text(
+                              senderName,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          const SizedBox(height: 2),
+                          Text(
+                            ev.body,
+                            style: TextStyle(
+                              color: isSelf ? Colors.white : colors.onSurface,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          ev.body,
-                          style: TextStyle(
-                            color: isSelf ? Colors.white : colors.onSurface,
+                          const SizedBox(height: 2),
+                          Text(
+                            timeStr,
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: isSelf ? Colors.white70 : colors.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
+                          if (rx != null && rx.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 4,
+                              children: rx.entries
+                                  .map(
+                                    (entry) => Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: colors.surface,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        '${entry.key} ${entry.value}',
+                                        style: const TextStyle(fontSize: 10),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 );
               },
             ),
           ),
+          if (typingUsers.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${typingUsers.join(', ')}...',
+                  style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: colors.onSurfaceVariant),
+                ),
+              ),
+            ),
+          if (_replyingTo != null)
+            Container(
+              color: colors.surfaceContainerHighest,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${_replyingTo!.senderFromMemoryOrFallback.calcDisplayname()}: ${_replyingTo!.body}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 16),
+                    onPressed: () => setState(() => _replyingTo = null),
+                  ),
+                ],
+              ),
+            ),
+          if (_editingEvent != null)
+            Container(
+              color: colors.surfaceContainerHighest,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      lang.translate('edit'),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 16),
+                    onPressed: () {
+                      setState(() => _editingEvent = null);
+                      _textCtrl.clear();
+                    },
+                  ),
+                ],
+              ),
+            ),
           SafeArea(
             child: _isRecording
                 ? AudioRecorderWidget(
@@ -414,7 +683,15 @@ class _MatrixRoomScreenState extends State<MatrixRoomScreen> {
                         Expanded(
                           child: TextField(
                             controller: _textCtrl,
-                            onChanged: (_) => setState(() {}),
+                            onChanged: (val) {
+                              setState(() {});
+                              final now = DateTime.now();
+                              if (val.isNotEmpty &&
+                                  now.difference(_lastTypingSent).inSeconds >= 3) {
+                                _lastTypingSent = now;
+                                widget.room.setTyping(true, timeout: 4000).ignore();
+                              }
+                            },
                             decoration: InputDecoration(
                               hintText: lang.translate('matrix_e2ee_placeholder'),
                               border: const OutlineInputBorder(),

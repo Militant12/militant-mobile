@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Éditeur d'images (uCrop), thème clair, aligné sur AppColors. -->
 <resources>
-    <color name="militant_ucrop_strip">#FFFFFFFF</color>
-    <color name="ucrop_color_widget">#FF5F5759</color>
-    <color name="ucrop_color_widget_active">#FF141112</color>
-    <color name="ucrop_color_widget_background">#FFF3F1F1</color>
-    <color name="ucrop_color_active_aspect_ratio">#FFB01B1B</color>
-    <color name="ucrop_color_inactive_aspect_ratio">#FF5F5759</color>
-    <color name="ucrop_color_active_controls_color">#FFB01B1B</color>
-    <color name="ucrop_color_inactive_controls_color">#FF5F5759</color>
-    <color name="ucrop_color_widget_rotate_angle">#FF5F5759</color>
-    <color name="ucrop_color_widget_rotate_mid_line">#FFB01B1B</color>
-    <color name="ucrop_color_widget_text">#FFB01B1B</color>
-    <color name="ucrop_color_progress_wheel_line">#FFE4DFE0</color>
+    <string name="ucrop_crop">Crop</string>
+    <string name="ucrop_menu_crop">Crop</string>
+    <string name="ucrop_label_original">Original</string>
+    <string name="ucrop_label_edit_photo">Edit Photo</string>
+    <string name="ucrop_rotate">Rotate</string>
+
+    <color name="militant_ucrop_strip">#FFF4F0F0</color>
+    <color name="ucrop_color_widget">#FF5C5456</color>
+    <color name="ucrop_color_widget_active">#FF1C191A</color>
+    <color name="ucrop_color_widget_background">#FFFFFFFF</color>
+    <color name="ucrop_color_active_aspect_ratio">#FFBE1E1E</color>
+    <color name="ucrop_color_inactive_aspect_ratio">#FF5C5456</color>
+    <color name="ucrop_color_active_controls_color">#FFBE1E1E</color>
+    <color name="ucrop_color_inactive_controls_color">#FF5C5456</color>
+    <color name="ucrop_color_widget_rotate_angle">#FF5C5456</color>
+    <color name="ucrop_color_widget_rotate_mid_line">#FFBE1E1E</color>
+    <color name="ucrop_color_widget_text">#FFBE1E1E</color>
+    <color name="ucrop_color_progress_wheel_line">#FFD6CECF</color>
 </resources>
