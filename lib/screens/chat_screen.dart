@@ -819,11 +819,6 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.lock_outline),
-            tooltip: 'E2EE',
-            onPressed: _openE2eeWithContact,
-          ),
           // Bouton appel audio
           IconButton(
             icon: const Icon(Icons.call),
@@ -873,9 +868,21 @@ class _ChatScreenState extends State<ChatScreen> {
                 _showConversationSettings();
               } else if (value == 'wallpaper') {
                 _showWallpaperBottomSheet();
+              } else if (value == 'e2ee') {
+                _openE2eeWithContact();
               }
             },
             itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'e2ee',
+                child: Row(
+                  children: [
+                    const Icon(Icons.lock_outline),
+                    const SizedBox(width: 12),
+                    Text('${LanguageService.instance.translate('matrix_e2ee_toggle_label')} (Bêta)'),
+                  ],
+                ),
+              ),
               PopupMenuItem<String>(
                 value: 'ephemeral',
                 child: Row(

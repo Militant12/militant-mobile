@@ -196,20 +196,32 @@ class _MessagesScreenState extends State<MessagesScreen>
             titleTextStyle: context.text.headlineMedium,
             centerTitle: false,
             actions: [
-              IconButton(
-                icon: const Icon(Icons.lock_outline),
-                tooltip: 'E2EE',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        appBar: AppBar(title: const Text('E2EE')),
-                        body: const MatrixE2eeTab(),
+              PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'e2ee') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => Scaffold(
+                          appBar: AppBar(title: const Text('E2EE')),
+                          body: const MatrixE2eeTab(),
+                        ),
                       ),
-                    ),
-                  );
+                    );
+                  }
                 },
+                itemBuilder: (context) => [
+                  PopupMenuItem<String>(
+                    value: 'e2ee',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.lock_outline),
+                        const SizedBox(width: 12),
+                        Text('${lang.translate('matrix_e2ee_toggle_label')} (Bêta)'),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
             bottom: TabBar(
