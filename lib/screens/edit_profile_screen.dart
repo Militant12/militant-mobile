@@ -34,6 +34,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _facebookController = TextEditingController();
   final _tiktokController = TextEditingController();
   final _blueskyController = TextEditingController();
+  final _pixelfedController = TextEditingController();
+  final _loopsController = TextEditingController();
+  final _misskeyController = TextEditingController();
+  final _lemmyController = TextEditingController();
+  final _friendicaController = TextEditingController();
 
   @override
   void initState() {
@@ -51,6 +56,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _facebookController.dispose();
     _tiktokController.dispose();
     _blueskyController.dispose();
+    _pixelfedController.dispose();
+    _loopsController.dispose();
+    _misskeyController.dispose();
+    _lemmyController.dispose();
+    _friendicaController.dispose();
     super.dispose();
   }
 
@@ -69,6 +79,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _facebookController.text = profile['facebook'] ?? '';
         _tiktokController.text = profile['tiktok'] ?? '';
         _blueskyController.text = profile['bluesky'] ?? '';
+        _pixelfedController.text = profile['pixelfed'] ?? '';
+        _loopsController.text = profile['loops'] ?? '';
+        _misskeyController.text = profile['misskey'] ?? '';
+        _lemmyController.text = profile['lemmy'] ?? '';
+        _friendicaController.text = profile['friendica'] ?? '';
         _currentAvatarUrl = profile['avatar'] != null 
             ? api.getImageUrl(profile['avatar']) 
             : null;
@@ -126,6 +141,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         facebook: _facebookController.text.trim(),
         tiktok: _tiktokController.text.trim(),
         bluesky: _blueskyController.text.trim(),
+        pixelfed: _pixelfedController.text.trim(),
+        loops: _loopsController.text.trim(),
+        misskey: _misskeyController.text.trim(),
+        lemmy: _lemmyController.text.trim(),
+        friendica: _friendicaController.text.trim(),
       );
 
       if (mounted) {
@@ -308,6 +328,51 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     label: 'Bluesky',
                     hint: '@username.bsky.social',
                     icon: Icons.cloud,
+                    inputColor: inputColor,
+                    labelColor: labelColor,
+                    borderColor: borderColor,
+                  ),
+                  _buildSocialField(
+                    controller: _pixelfedController,
+                    label: 'Pixelfed',
+                    hint: '@username@pixelfed.social',
+                    icon: Icons.photo_camera_outlined,
+                    inputColor: inputColor,
+                    labelColor: labelColor,
+                    borderColor: borderColor,
+                  ),
+                  _buildSocialField(
+                    controller: _loopsController,
+                    label: 'Loops',
+                    hint: '@username@loops.video',
+                    icon: Icons.loop,
+                    inputColor: inputColor,
+                    labelColor: labelColor,
+                    borderColor: borderColor,
+                  ),
+                  _buildSocialField(
+                    controller: _misskeyController,
+                    label: 'Misskey',
+                    hint: '@username@misskey.io',
+                    icon: Icons.auto_awesome,
+                    inputColor: inputColor,
+                    labelColor: labelColor,
+                    borderColor: borderColor,
+                  ),
+                  _buildSocialField(
+                    controller: _lemmyController,
+                    label: 'Lemmy',
+                    hint: '@username@lemmy.world',
+                    icon: Icons.forum_outlined,
+                    inputColor: inputColor,
+                    labelColor: labelColor,
+                    borderColor: borderColor,
+                  ),
+                  _buildSocialField(
+                    controller: _friendicaController,
+                    label: 'Friendica',
+                    hint: '@username@libranet.de',
+                    icon: Icons.groups_outlined,
                     inputColor: inputColor,
                     labelColor: labelColor,
                     borderColor: borderColor,

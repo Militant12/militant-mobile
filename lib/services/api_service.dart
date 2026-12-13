@@ -4040,6 +4040,11 @@ class ApiService {
     String? tiktok,
     String? mastodon,
     String? bluesky,
+    String? pixelfed,
+    String? loops,
+    String? misskey,
+    String? lemmy,
+    String? friendica,
   }) async {
     final body = <String, dynamic>{};
     if (bio != null) body['bio'] = bio;
@@ -4052,6 +4057,11 @@ class ApiService {
     if (tiktok != null) body['tiktok'] = tiktok;
     if (mastodon != null) body['mastodon'] = mastodon;
     if (bluesky != null) body['bluesky'] = bluesky;
+    if (pixelfed != null) body['pixelfed'] = pixelfed;
+    if (loops != null) body['loops'] = loops;
+    if (misskey != null) body['misskey'] = misskey;
+    if (lemmy != null) body['lemmy'] = lemmy;
+    if (friendica != null) body['friendica'] = friendica;
 
     final response = await _http.put(
       Uri.parse('$apiUrl/v1/users.php'),

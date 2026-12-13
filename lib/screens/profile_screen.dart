@@ -1422,8 +1422,39 @@ class ProfileScreenState extends State<ProfileScreen>
       {'key': 'website', 'icon': Icons.link, 'url': '\$value'},
       {
         'key': 'mastodon',
-        'icon': Icons.alternate_email,
+        'icon': Icons.public,
         'url': 'https://\$value',
+        'fediverse': true,
+      },
+      {
+        'key': 'pixelfed',
+        'icon': Icons.photo_camera_outlined,
+        'url': 'https://\$value',
+        'fediverse': true,
+      },
+      {
+        'key': 'loops',
+        'icon': Icons.loop,
+        'url': 'https://\$value',
+        'fediverse': true,
+      },
+      {
+        'key': 'misskey',
+        'icon': Icons.auto_awesome,
+        'url': 'https://\$value',
+        'fediverse': true,
+      },
+      {
+        'key': 'lemmy',
+        'icon': Icons.forum_outlined,
+        'url': 'https://\$value',
+        'fediverse': true,
+      },
+      {
+        'key': 'friendica',
+        'icon': Icons.groups_outlined,
+        'url': 'https://\$value',
+        'fediverse': true,
       },
       {
         'key': 'bluesky',
@@ -1455,23 +1486,62 @@ class ProfileScreenState extends State<ProfileScreen>
     List<Widget> icons = [];
     for (var social in socials) {
       final value = _profile![social['key'] as String];
-      if (value != null && value.toString().isNotEmpty) {
+      if (value != null && value.toString().trim().isNotEmpty) {
+        final rawValue = value.toString().trim();
+        final socialKey = social['key'] as String;
         icons.add(
           IconButton(
-            tooltip: social['key'] == 'website'
+            tooltip: socialKey == 'website'
                 ? LanguageService.instance.translate('website_label')
-                : (social['key'] as String)[0].toUpperCase() +
-                      (social['key'] as String).substring(1),
+                : socialKey[0].toUpperCase() + socialKey.substring(1),
             icon: Icon(social['icon'] as IconData, size: 24),
             color: context.colors.onPrimaryContainer,
             onPressed: () async {
               try {
                 final urlTemplate = social['url'] as String;
-                final urlString = value.toString().startsWith('http')
-                    ? value.toString()
-                    : urlTemplate.replaceAll('\$value', value.toString());
-                final url = Uri.parse(urlString);
-                if (await canLaunchUrl(url)) {
+                final hostRegex = RegExp(
+                  r'^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$',
+                );
+                String? urlString;
+                if (rawValue.startsWith('https://') ||
+                    (socialKey == 'website' && rawValue.startsWith('http://'))) {
+                  urlString = rawValue;
+                } else if (social['fediverse'] == true) {
+                  final cleaned = rawValue.startsWith('@')
+                      ? rawValue.substring(1)
+                      : rawValue;
+                  final parts = cleaned.split('@');
+                  if (parts.length == 2 &&
+                      parts[0].isNotEmpty &&
+                      hostRegex.hasMatch(parts[1])) {
+                    final userPart = Uri.encodeComponent(parts[0]);
+                    final hostPart = parts[1];
+                    if (socialKey == 'lemmy') {
+                      urlString = 'https://$hostPart/u/$userPart';
+                    } else if (socialKey == 'friendica') {
+                      urlString = 'https://$hostPart/profile/$userPart';
+                    } else {
+                      urlString = 'https://$hostPart/@$userPart';
+                    }
+                  }
+                } else if (socialKey == 'website') {
+                  urlString = 'https://$rawValue';
+                } else {
+                  final cleanHandle = rawValue.startsWith('@')
+                      ? rawValue.substring(1)
+                      : rawValue;
+                  urlString = urlTemplate.replaceAll(
+                    '\$value',
+                    Uri.encodeComponent(cleanHandle),
+                  );
+                }
+                final url = urlString != null ? Uri.tryParse(urlString) : null;
+                if (url != null &&
+                    url.hasAuthority &&
+                    url.host.isNotEmpty &&
+                    (url.scheme == 'https' ||
+                        (socialKey == 'website' && url.scheme == 'http')) &&
+                    await canLaunchUrl(url)) {
                   await launchUrl(url, mode: LaunchMode.externalApplication);
                 } else {
                   if (mounted) {

@@ -16,6 +16,11 @@ class User {
   final String? facebook;
   final String? tiktok;
   final String? bluesky;
+  final String? pixelfed;
+  final String? loops;
+  final String? misskey;
+  final String? lemmy;
+  final String? friendica;
   final bool isMilitantTechnician;
   final int followersCount;
   final int followingCount;
@@ -38,6 +43,11 @@ class User {
     this.facebook,
     this.tiktok,
     this.bluesky,
+    this.pixelfed,
+    this.loops,
+    this.misskey,
+    this.lemmy,
+    this.friendica,
     this.isMilitantTechnician = false,
     required this.followersCount,
     required this.followingCount,
@@ -62,6 +72,11 @@ class User {
       facebook: json['facebook'],
       tiktok: json['tiktok'],
       bluesky: json['bluesky'],
+      pixelfed: json['pixelfed'],
+      loops: json['loops'],
+      misskey: json['misskey'],
+      lemmy: json['lemmy'],
+      friendica: json['friendica'],
       isMilitantTechnician: json['is_militant_technician'] == true || json['is_militant_technician'] == 1 || json['is_militant_technician'] == '1',
       followersCount: json['followers_count'] ?? 0,
       followingCount: json['following_count'] ?? 0,
