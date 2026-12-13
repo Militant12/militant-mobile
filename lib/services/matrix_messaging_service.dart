@@ -6,7 +6,7 @@ import 'package:matrix/matrix.dart' as mx;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
-import 'package:vodozemac/vodozemac.dart' as vod;
+import 'package:flutter_vodozemac/flutter_vodozemac.dart' as vod;
 
 import 'account_switcher_service.dart';
 import 'api_service.dart';
@@ -177,7 +177,7 @@ class MatrixMessagingService extends ChangeNotifier {
         debugPrint('[MatrixMessagingService] connect error: $e');
       }
       _state = MatrixConnectionState.error;
-      _errorMessage = null;
+      _errorMessage = e.toString();
       notifyListeners();
     }
   }

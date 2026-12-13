@@ -749,9 +749,10 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       final client = mxService.client;
       if (client == null || mxService.state != MatrixConnectionState.connected) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(lang.translate('matrix_e2ee_unconfigured'))),
-        );
+        final msg = (mxService.errorMessage != null && mxService.errorMessage!.isNotEmpty)
+            ? mxService.errorMessage!
+            : lang.translate('matrix_e2ee_unconfigured');
+        messenger.showSnackBar(SnackBar(content: Text(msg)));
         return;
       }
 

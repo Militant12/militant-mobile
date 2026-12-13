@@ -432,6 +432,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_vodozemac:
+    dependency: "direct main"
+    description:
+      name: flutter_vodozemac
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.1"
   flutter_web_plugins:
     dependency: transitive
     description: flutter

@@ -63,6 +63,7 @@ dependencies:
   image_cropper: ^12.2.1
   matrix: ^12.0.1
   vodozemac: ^0.8.0
+  flutter_vodozemac: ^0.8.1
   sqflite: ^2.4.2
 
 dev_dependencies:
