@@ -348,6 +348,7 @@ militant_flutter/
 - [ICE reconnection on network change](docs/ICE_RESTART.md)
 - [Publishing on Google Play](docs/PLAY_STORE.md)
 - [Publishing the project on GitLab](docs/PUBLISH.md)
+- [Transition to E2EE support (Matrix / Tuwunel)](docs/MATRIX_E2EE_TRANSITION.md)
 
 Manual tests and diagnostics are grouped in `scripts/test/`. Build scripts stay
 directly in `scripts/` and release scripts are in `scripts/release/`.
