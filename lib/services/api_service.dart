@@ -2471,12 +2471,14 @@ class ApiService {
     int? userId,
     int page = 1,
     String? query,
+    int? perPage,
   }) async {
     final qParam = query != null && query.isNotEmpty
         ? '&q=${Uri.encodeComponent(query)}'
         : '';
     final url = userId != null
         ? '$apiUrl/v1/messages.php?user_id=$userId&page=$page$qParam'
+              '${perPage != null ? '&per_page=$perPage' : ''}'
         : '$apiUrl/v1/messages.php?page=$page$qParam';
 
     final response = await _http.get(Uri.parse(url), headers: _headers);
@@ -2577,10 +2579,15 @@ class ApiService {
     }
   }
 
-  Future<List<dynamic>> getGroupMessages(int groupId, {int page = 1}) async {
+  Future<List<dynamic>> getGroupMessages(
+    int groupId, {
+    int page = 1,
+    int? limit,
+  }) async {
     final response = await _http.get(
       Uri.parse(
-        '$apiUrl/v1/message_groups.php?path=$groupId/messages&page=$page',
+        '$apiUrl/v1/message_groups.php?path=$groupId/messages&page=$page'
+        '${limit != null ? '&limit=$limit' : ''}',
       ),
       headers: _headers,
     );

@@ -18,6 +18,7 @@ import '../services/language_service.dart';
 import '../services/matrix_messaging_service.dart';
 import '../services/media_download_service.dart';
 import 'call_screen.dart';
+import 'conversation_search_screen.dart';
 import 'matrix_e2ee_tab.dart';
 import '../widgets/linkable_text.dart';
 import '../widgets/incoming_call_banner.dart';
@@ -798,6 +799,25 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  void _openSearch() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ConversationSearchScreen(
+          autoDeleteMinutes: _autoDeleteTime,
+          loadPage: (page) async {
+            _api ??= await ApiService.getInstance();
+            return _api!.getMessages(
+              userId: widget.userId,
+              page: page,
+              perPage: conversationSearchPageSize,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -866,7 +886,9 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           PopupMenuButton<String>(
             onSelected: (value) {
-              if (value == 'ephemeral') {
+              if (value == 'search') {
+                _openSearch();
+              } else if (value == 'ephemeral') {
                 _showConversationSettings();
               } else if (value == 'wallpaper') {
                 _showWallpaperBottomSheet();
@@ -875,6 +897,16 @@ class _ChatScreenState extends State<ChatScreen> {
               }
             },
             itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'search',
+                child: Row(
+                  children: [
+                    const Icon(Icons.search),
+                    const SizedBox(width: 12),
+                    Text(LanguageService.instance.translate('search_in_conversation')),
+                  ],
+                ),
+              ),
               if (kMatrixE2eeEnabled)
                 PopupMenuItem<String>(
                   value: 'e2ee',

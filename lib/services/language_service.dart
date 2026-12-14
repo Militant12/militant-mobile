@@ -20,6 +20,13 @@ class LanguageService extends ValueNotifier<Locale> {
 
   static final Map<String, Map<String, String>> _localizedValues = {
     'fr': {
+      'search_in_conversation': 'Rechercher dans la conversation',
+      'search_type_to_search': 'Saisissez au moins deux lettres',
+      'search_scanned_count': '{count} messages parcourus',
+      'search_older': 'Chercher plus loin',
+      'search_attachment': 'Pièce jointe',
+      'search_failed': 'La recherche n\'a pas pu charger les messages',
+      'search_message_context': 'Message et contexte',
       'edit_image': 'Modifier l\'image',
       'login_invalid_credentials':
           'Nom d\'utilisateur ou mot de passe incorrect.',
@@ -1202,6 +1209,13 @@ class LanguageService extends ValueNotifier<Locale> {
           'Merci de confirmer ton adresse e-mail via le lien reçu avant de te connecter.',
     },
     'en': {
+      'search_in_conversation': 'Search this conversation',
+      'search_type_to_search': 'Type at least two letters',
+      'search_scanned_count': '{count} messages searched',
+      'search_older': 'Search older messages',
+      'search_attachment': 'Attachment',
+      'search_failed': 'Messages could not be loaded',
+      'search_message_context': 'Message and context',
       'edit_image': 'Edit image',
       'login_invalid_credentials': 'Incorrect username or password.',
       // General
@@ -2364,6 +2378,13 @@ class LanguageService extends ValueNotifier<Locale> {
           'Please confirm your email address using the link sent to your inbox before signing in.',
     },
     'es': {
+      'search_in_conversation': 'Buscar en la conversación',
+      'search_type_to_search': 'Escribe al menos dos letras',
+      'search_scanned_count': '{count} mensajes revisados',
+      'search_older': 'Buscar más atrás',
+      'search_attachment': 'Archivo adjunto',
+      'search_failed': 'No se han podido cargar los mensajes',
+      'search_message_context': 'Mensaje y contexto',
       'edit_image': 'Editar imagen',
       'login_invalid_credentials':
           'Nombre de usuario o contraseña incorrectos.',
@@ -3547,6 +3568,13 @@ class LanguageService extends ValueNotifier<Locale> {
           'Confirma tu dirección de correo mediante el enlace recibido antes de iniciar sesión.',
     },
     'eo': {
+      'search_in_conversation': 'Serĉi en la konversacio',
+      'search_type_to_search': 'Tajpu almenaŭ du literojn',
+      'search_scanned_count': '{count} mesaĝoj trairitaj',
+      'search_older': 'Serĉi pli malnovajn',
+      'search_attachment': 'Aldonaĵo',
+      'search_failed': 'La mesaĝoj ne povis esti ŝargitaj',
+      'search_message_context': 'Mesaĝo kaj kunteksto',
       'edit_image': 'Redakti bildon',
       'login_invalid_credentials': 'Uzantnomo aŭ pasvorto malĝusta.',
       'email_verification_sent_title': 'Konfirmu vian retadreson',

@@ -18,6 +18,7 @@ import '../services/language_service.dart';
 import '../services/media_download_service.dart';
 import 'group_call_screen.dart';
 import 'group_settings_screen.dart';
+import 'conversation_search_screen.dart';
 import 'profile_screen.dart';
 import '../widgets/linkable_text.dart';
 import '../widgets/incoming_call_banner.dart';
@@ -662,6 +663,29 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     await _loadMessages();
   }
 
+  void _openSearch() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ConversationSearchScreen(
+          autoDeleteMinutes:
+              int.tryParse(
+                '${_groupDetails?['auto_delete_time'] ?? 0}',
+              ) ??
+              0,
+          loadPage: (page) async {
+            _api ??= await ApiService.getInstance();
+            return _api!.getGroupMessages(
+              widget.groupId,
+              page: page,
+              limit: conversationSearchPageSize,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -730,7 +754,9 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           PopupMenuButton<String>(
             icon: const Icon(Icons.settings),
             onSelected: (value) async {
-              if (value == 'settings') {
+              if (value == 'search') {
+                _openSearch();
+              } else if (value == 'settings') {
                 final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -748,6 +774,16 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               }
             },
             itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'search',
+                child: Row(
+                  children: [
+                    const Icon(Icons.search),
+                    const SizedBox(width: 12),
+                    Text(LanguageService.instance.translate('search_in_conversation')),
+                  ],
+                ),
+              ),
               PopupMenuItem<String>(
                 value: 'settings',
                 child: Row(
