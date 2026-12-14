@@ -38,6 +38,8 @@ dependencies:
   cached_network_image: ^3.4.1
   matrix: ^12.0.1
   vodozemac: ^0.8.0
+  flutter_vodozemac: ^0.8.1
+  image_cropper: ^12.2.1
   sqflite: ^2.4.2
 
 dev_dependencies:
@@ -50,6 +52,9 @@ dependency_overrides:
   # Android plugin, so Flutter cannot package the proprietary SDK in F-Droid.
   onesignal_flutter:
     path: tools/fdroid/onesignal_flutter_stub
+  # Matrix est absent des builds pour le moment (pas de bibliothèque native).
+  flutter_vodozemac:
+    path: tools/stubs/flutter_vodozemac
 
 flutter:
   uses-material-design: true

@@ -1,0 +1,7 @@
+name: flutter_vodozemac
+description: Substitut vide, Matrix est absent des builds pour le moment.
+version: 0.8.1
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"

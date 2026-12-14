@@ -120,6 +120,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+
+    // Utilisé par MainActivity (thème clair ou sombre).
+    implementation("androidx.appcompat:appcompat:1.7.0")
     
     // Trusted Web Activity support
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.5.0")

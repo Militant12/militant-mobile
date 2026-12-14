@@ -435,9 +435,9 @@ packages:
   flutter_vodozemac:
     dependency: "direct main"
     description:
-      name: flutter_vodozemac
-      url: "https://pub.dev"
-    source: hosted
+      path: "tools/stubs/flutter_vodozemac"
+      relative: true
+    source: path
     version: "0.8.1"
   flutter_web_plugins:
     dependency: transitive
