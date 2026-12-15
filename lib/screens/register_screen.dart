@@ -28,7 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final List<Map<String, String>> _causes = [
     {'value': 'Anarchisme', 'label': 'Anarchisme'},
     {'value': 'Communisme', 'label': 'Communisme'},
-    {'value': 'Anarcho-syndicalisme', 'label': 'Anarcho-syndicalisme'},
+    {'value': 'Anarchosyndicalisme', 'label': 'Anarchosyndicalisme'},
     {'value': 'Abolition du travail', 'label': 'Abolition du travail'},
     {'value': 'Décroissance', 'label': 'Décroissance'},
     {'value': 'Antifa', 'label': 'Antifa'},
