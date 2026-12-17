@@ -10,6 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../config/livekit_config.dart';
@@ -48,6 +49,11 @@ const MethodChannel _screenChannel = MethodChannel(
 class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   static const String _livekitChatTopic = 'militant-live-chat';
   static const String _livekitControlTopic = 'militant-live-control';
+  static const String _livekitReactionTopic = 'militant-live-reaction';
+  final GlobalKey<_HeartsOverlayState> _heartsKey =
+      GlobalKey<_HeartsOverlayState>();
+  DateTime _lastHeartSent = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _frontCamera = true;
 
   final TextEditingController _roomController = TextEditingController();
   final TextEditingController _displayNameController = TextEditingController();
@@ -353,6 +359,11 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
 
       if (topic == _livekitControlTopic) {
         await _handleLiveControlEvent(event);
+        return;
+      }
+
+      if (topic == _livekitReactionTopic) {
+        _heartsKey.currentState?.addHeart();
         return;
       }
 
@@ -857,9 +868,14 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
       final myGuestStatus = state['my_guest_status']?.toString().trim() ?? '';
 
       setState(() {
-        _sessionModeratorUserIds
-          ..clear()
-          ..addAll(moderatorIds);
+        // Une API plus ancienne ne renvoie la liste qu'à celles et ceux qui
+        // modèrent : pour les autres, on garde ce qui a été appris par le live
+        // au lieu de faire disparaître le badge.
+        if (_canModerateLive || moderatorIds.isNotEmpty) {
+          _sessionModeratorUserIds
+            ..clear()
+            ..addAll(moderatorIds);
+        }
         if (myIsModerator && _currentUserId != null) {
           _sessionModeratorUserIds.add(_currentUserId!);
         }
@@ -1262,6 +1278,61 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     setState(() {
       _cameraEnabled = next;
     });
+  }
+
+  Future<void> _flipCamera() async {
+    final room = _room;
+    if (room == null || !_canControlBroadcast || !_cameraEnabled) return;
+    final publication = room.localParticipant?.videoTrackPublications
+        .where((p) => p.source == TrackSource.camera)
+        .firstOrNull;
+    final track = publication?.track;
+    if (track is! LocalVideoTrack) return;
+    final next = _frontCamera ? CameraPosition.back : CameraPosition.front;
+    try {
+      await track.setCameraPosition(next);
+      if (mounted) setState(() => _frontCamera = !_frontCamera);
+    } catch (e) {
+      debugPrint('Changement de caméra impossible : $e');
+    }
+  }
+
+  /// Un cœur : affiché tout de suite chez soi, envoyé sans garantie de
+  /// livraison (perdre un cœur n'a aucune conséquence) et au plus quatre par
+  /// seconde.
+  Future<void> _sendHeart() async {
+    final now = DateTime.now();
+    if (now.difference(_lastHeartSent) < const Duration(milliseconds: 250)) {
+      return;
+    }
+    _lastHeartSent = now;
+    _heartsKey.currentState?.addHeart();
+    final local = _room?.localParticipant;
+    if (local == null) return;
+    try {
+      await local.publishData(
+        const [1],
+        reliable: false,
+        topic: _livekitReactionTopic,
+      );
+    } catch (e) {
+      debugPrint('Envoi du coeur impossible : $e');
+    }
+  }
+
+  Future<void> _shareLive() async {
+    final translate = LanguageService.instance.translate;
+    _api ??= await ApiService.getInstance();
+    var root = _api!.baseUrl;
+    if (root.endsWith('/api')) {
+      root = root.substring(0, root.length - 4);
+    } else if (root.contains('api.')) {
+      root = root.replaceAll('api.', '');
+    }
+    final title = (_currentLiveTitle ?? _roomController.text).trim();
+    await Share.share(
+      '${translate('live_share_text').replaceAll('{title}', title)}\n$root',
+    );
   }
 
   Future<void> _toggleMicrophone() async {
@@ -3011,9 +3082,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                         itemCount: _livekitChatMessages.length,
                         itemBuilder: (context, i) {
                           final c = _livekitChatMessages[i];
-                          final authorLabel = c.isModerator
-                              ? '${c.author} [${translate('live_moderator_tag')}] '
-                              : '${c.author} ';
+                          final authorLabel = '${c.author} ';
                           return GestureDetector(
                             onLongPress: _canModerateLive
                                 ? () => _openChatMessageActions(c)
@@ -3030,12 +3099,24 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                                     TextSpan(
                                       text: authorLabel,
                                       style: TextStyle(
-                                        color: c.isModerator
-                                            ? Colors.amber.shade200
-                                            : Colors.red.shade200,
+                                        color: Colors.red.shade200,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
+                                    if (c.isModerator)
+                                      WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            right: 6,
+                                          ),
+                                          child: _ModeratorPill(
+                                            label: translate(
+                                              'live_moderator_tag',
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     TextSpan(
                                       text: c.text,
                                       style: const TextStyle(
@@ -3203,16 +3284,28 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                 ),
               ),
 
+              _buildHeartSideButton(),
+              const SizedBox(height: 8),
+              _buildShareSideButton(),
               if (_canControlBroadcast) ...[
                 const SizedBox(height: 12),
                 _buildMicroSideButton(),
                 const SizedBox(height: 8),
                 _buildCamSideButton(),
                 const SizedBox(height: 8),
+                _buildFlipCameraSideButton(),
+                const SizedBox(height: 8),
                 _buildBackdropSideButton(),
               ],
             ],
           ),
+        ),
+        Positioned(
+          right: 4,
+          bottom: 110,
+          width: 90,
+          height: 280,
+          child: IgnorePointer(child: _HeartsOverlay(key: _heartsKey)),
         ),
         if (_isCreator && _guestRequests.isNotEmpty)
           Positioned(
@@ -3311,6 +3404,45 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
       fillColor: isDark
           ? Colors.white.withValues(alpha: 0.05)
           : Colors.black.withValues(alpha: 0.03),
+    );
+  }
+
+  Widget _buildHeartSideButton() {
+    return IconButton.filled(
+      tooltip: LanguageService.instance.translate('live_heart'),
+      onPressed: _sendHeart,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.black45,
+        foregroundColor: Colors.redAccent,
+        padding: const EdgeInsets.all(12),
+      ),
+      icon: const Icon(Icons.favorite),
+    );
+  }
+
+  Widget _buildShareSideButton() {
+    return IconButton.filled(
+      tooltip: LanguageService.instance.translate('live_share'),
+      onPressed: _shareLive,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.black45,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.all(12),
+      ),
+      icon: const Icon(Icons.ios_share),
+    );
+  }
+
+  Widget _buildFlipCameraSideButton() {
+    return IconButton.filled(
+      tooltip: LanguageService.instance.translate('live_flip_camera'),
+      onPressed: _cameraEnabled ? _flipCamera : null,
+      style: IconButton.styleFrom(
+        backgroundColor: Colors.black45,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.all(12),
+      ),
+      icon: const Icon(Icons.flip_camera_android),
     );
   }
 
@@ -3459,4 +3591,110 @@ Widget _buildMultiVideoGrid(List<VideoTrack> tracks) {
       return VideoTrackRenderer(tracks[index], fit: VideoViewFit.cover);
     },
   );
+}
+
+/// Pastille « modération » à côté du nom : fond rouge de la charte, texte
+/// blanc, sans symbole de pouvoir.
+class _ModeratorPill extends StatelessWidget {
+  const _ModeratorPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: AppColors.militantRed,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
+          height: 1.3,
+        ),
+      ),
+    );
+  }
+}
+
+/// Cœurs qui montent et s'effacent ; au plus 30 à la fois.
+class _HeartsOverlay extends StatefulWidget {
+  const _HeartsOverlay({super.key});
+
+  @override
+  State<_HeartsOverlay> createState() => _HeartsOverlayState();
+}
+
+class _HeartsOverlayState extends State<_HeartsOverlay> {
+  static const int _maxHearts = 30;
+  final List<_Heart> _hearts = [];
+  int _next = 0;
+
+  void addHeart() {
+    if (!mounted || _hearts.length >= _maxHearts) return;
+    final id = _next++;
+    setState(() {
+      _hearts.add(_Heart(id, ((id * 37) % 100) / 100));
+    });
+  }
+
+  void _remove(int id) {
+    if (mounted) setState(() => _hearts.removeWhere((h) => h.id == id));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final heart in _hearts)
+          _FloatingHeart(
+            key: ValueKey(heart.id),
+            offset: heart.offset,
+            onDone: () => _remove(heart.id),
+          ),
+      ],
+    );
+  }
+}
+
+class _Heart {
+  const _Heart(this.id, this.offset);
+
+  final int id;
+  final double offset;
+}
+
+class _FloatingHeart extends StatelessWidget {
+  const _FloatingHeart({super.key, required this.offset, required this.onDone});
+
+  final double offset;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 2200),
+      onEnd: onDone,
+      builder: (context, t, child) {
+        final sway = (offset - 0.5) * 40 * (1 + t);
+        return Positioned(
+          right: 20 + offset * 30 + sway,
+          bottom: t * 240,
+          child: Opacity(opacity: (1 - t).clamp(0, 1), child: child),
+        );
+      },
+      child: Icon(
+        Icons.favorite,
+        color: Colors.redAccent,
+        size: 22 + offset * 14,
+      ),
+    );
+  }
 }
