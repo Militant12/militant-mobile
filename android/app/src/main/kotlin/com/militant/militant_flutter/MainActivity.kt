@@ -27,6 +27,7 @@ class MainActivity : FlutterActivity() {
     private val NOTIF_CHANNEL = "com.militant.militant_flutter/notifications"
     private val CALLS_CHANNEL = "com.militant.militant_flutter/calls"
     private val IMAGE_EDITOR_CHANNEL = "com.militant.militant_flutter/image_editor"
+    private val SCREEN_CHANNEL = "com.militant.militant_flutter/screen"
     private var callsChannel: MethodChannel? = null
     private var notifChannel: MethodChannel? = null
     private var pendingIncomingCallPayload: HashMap<String, Any?>? = null
@@ -71,6 +72,22 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     else -> result.notImplemented()
+                }
+            }
+
+        // Écran maintenu allumé pendant un live (aucune dépendance externe).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SCREEN_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "keepAwake") {
+                    val awake = call.argument<Boolean>("awake") ?: false
+                    if (awake) {
+                        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
                 }
             }
 

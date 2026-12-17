@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../widgets/common/common.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
@@ -40,7 +41,11 @@ List<dynamic> activeLiveModerationReports(Iterable<dynamic> reports) {
   }).toList();
 }
 
-class _LiveScreenState extends State<LiveScreen> {
+const MethodChannel _screenChannel = MethodChannel(
+  'com.militant.militant_flutter/screen',
+);
+
+class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   static const String _livekitChatTopic = 'militant-live-chat';
   static const String _livekitControlTopic = 'militant-live-control';
 
@@ -95,6 +100,7 @@ class _LiveScreenState extends State<LiveScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _bootstrapLiveScreen();
   }
 
@@ -111,7 +117,19 @@ class _LiveScreenState extends State<LiveScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Les minuteurs Dart sont gelés en arrière-plan : au retour, on rattrape
+    // tout de suite le ping (sinon le live peut être terminé côté serveur) et
+    // les commentaires manqués.
+    if (state == AppLifecycleState.resumed && _streamingLiveId != null) {
+      unawaited(_sendLivePing());
+      unawaited(_loadLiveComments());
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _roomController.dispose();
     _displayNameController.dispose();
     _livekitUrlController.dispose();
@@ -706,17 +724,24 @@ class _LiveScreenState extends State<LiveScreen> {
   void _startLiveCommentsPolling() {
     _stopLiveCommentsPolling();
     if (_streamingLiveId == null) return;
+    // Le chat en direct passe par LiveKit : l'API ne sert qu'au rattrapage des
+    // commentaires et à la liste, donc des relectures bien plus espacées. Les
+    // demandes d'invitation et la modération restent à 5 secondes.
+    var tick = 0;
     _liveCommentsPollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      unawaited(_loadLiveComments());
+      tick++;
       if (_isCreator && mounted) {
         unawaited(_loadPendingGuestRequests());
       }
       unawaited(_loadModerationState());
       unawaited(_refreshCurrentLiveConsensusState());
-      if ((_isMilitantTechnician || _isElectedModerator) && mounted) {
+      if (tick % 3 == 0) unawaited(_loadLiveComments());
+      if (tick % 4 == 0 &&
+          (_isMilitantTechnician || _isElectedModerator) &&
+          mounted) {
         unawaited(_loadModerationReports());
       }
-      unawaited(_loadDiscoveryLives());
+      if (tick % 6 == 0) unawaited(_loadDiscoveryLives());
     });
   }
 
@@ -728,15 +753,27 @@ class _LiveScreenState extends State<LiveScreen> {
   void _startLivePing() {
     _stopLivePing();
     if (_streamingLiveId == null) return;
-    // Send ping every 60 seconds to keep the live active
-    _livePingTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+    // L'API ne compte une personne comme présente que si son dernier ping a
+    // moins de 30 secondes : un ping toutes les 20 secondes garde le compte juste
+    // et le live actif. L'écran reste allumé tant que le live est ouvert.
+    _livePingTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       unawaited(_sendLivePing());
     });
+    unawaited(_setScreenAwake(true));
   }
 
   void _stopLivePing() {
     _livePingTimer?.cancel();
     _livePingTimer = null;
+    unawaited(_setScreenAwake(false));
+  }
+
+  Future<void> _setScreenAwake(bool awake) async {
+    try {
+      await _screenChannel.invokeMethod<void>('keepAwake', {'awake': awake});
+    } catch (e) {
+      debugPrint('Maintien de l\'écran impossible : $e');
+    }
   }
 
   Future<void> _sendLivePing() async {
@@ -1282,7 +1319,9 @@ class _LiveScreenState extends State<LiveScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${translate('live_background_add_error')}: ${getFriendlyErrorMessage(e)}'),
+          content: Text(
+            '${translate('live_background_add_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
         ),
       );
     } finally {
@@ -1317,7 +1356,9 @@ class _LiveScreenState extends State<LiveScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${translate('live_background_remove_error')}: ${getFriendlyErrorMessage(e)}'),
+          content: Text(
+            '${translate('live_background_remove_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
         ),
       );
     } finally {
@@ -2093,7 +2134,11 @@ class _LiveScreenState extends State<LiveScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translate('live_guest_request_error')}: ${getFriendlyErrorMessage(e)}')),
+        SnackBar(
+          content: Text(
+            '${translate('live_guest_request_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
+        ),
       );
     }
   }
@@ -2121,7 +2166,11 @@ class _LiveScreenState extends State<LiveScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translate('live_guest_approve_error')}: ${getFriendlyErrorMessage(e)}')),
+        SnackBar(
+          content: Text(
+            '${translate('live_guest_approve_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
+        ),
       );
     }
   }
@@ -2149,7 +2198,11 @@ class _LiveScreenState extends State<LiveScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translate('live_guest_reject_error')}: ${getFriendlyErrorMessage(e)}')),
+        SnackBar(
+          content: Text(
+            '${translate('live_guest_reject_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
+        ),
       );
     }
   }
@@ -2250,7 +2303,9 @@ class _LiveScreenState extends State<LiveScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${translate('live_assign_moderator_error')}: ${getFriendlyErrorMessage(e)}'),
+          content: Text(
+            '${translate('live_assign_moderator_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
         ),
       );
     }
@@ -2308,7 +2363,11 @@ class _LiveScreenState extends State<LiveScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translate('live_block_user_error')}: ${getFriendlyErrorMessage(e)}')),
+        SnackBar(
+          content: Text(
+            '${translate('live_block_user_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
+        ),
       );
     }
   }
@@ -2343,7 +2402,9 @@ class _LiveScreenState extends State<LiveScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${translate('live_delete_message_error')}: ${getFriendlyErrorMessage(e)}'),
+          content: Text(
+            '${translate('live_delete_message_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
         ),
       );
     }
@@ -2463,7 +2524,11 @@ class _LiveScreenState extends State<LiveScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${translate('live_report_error')}: ${getFriendlyErrorMessage(e)}')),
+        SnackBar(
+          content: Text(
+            '${translate('live_report_error')}: ${getFriendlyErrorMessage(e)}',
+          ),
+        ),
       );
     } finally {
       descriptionController.dispose();
@@ -2637,7 +2702,10 @@ class _LiveScreenState extends State<LiveScreen> {
                 child: Text(
                   translate('live_community_vote_description'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: AppTokens.fontBodyMedium),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: AppTokens.fontBodyMedium,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -2903,7 +2971,9 @@ class _LiveScreenState extends State<LiveScreen> {
             top: 86,
             left: 16,
             child: IconButton.filledTonal(
-              tooltip: LanguageService.instance.translate('live_tab_moderation'),
+              tooltip: LanguageService.instance.translate(
+                'live_tab_moderation',
+              ),
               onPressed: _openModerationSheet,
               style: IconButton.styleFrom(
                 backgroundColor: Colors.black45,
@@ -2990,7 +3060,10 @@ class _LiveScreenState extends State<LiveScreen> {
                     child: TextField(
                       controller: _chatInputController,
                       enabled: !isChatBlocked,
-                      style: const TextStyle(color: Colors.white, fontSize: AppTokens.fontBodyMedium),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: AppTokens.fontBodyMedium,
+                      ),
                       decoration: InputDecoration(
                         hintText: isChatBlocked
                             ? translate('live_chat_blocked_hint')
@@ -3071,7 +3144,9 @@ class _LiveScreenState extends State<LiveScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: IconButton.filledTonal(
-                    tooltip: LanguageService.instance.translate('live_report_live_title'),
+                    tooltip: LanguageService.instance.translate(
+                      'live_report_live_title',
+                    ),
                     onPressed: _isReportingLive ? null : _reportCurrentLive,
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.black45,
@@ -3094,7 +3169,9 @@ class _LiveScreenState extends State<LiveScreen> {
                 child: Column(
                   children: [
                     IconButton.filledTonal(
-                      tooltip: LanguageService.instance.translate('live_community_vote_title'),
+                      tooltip: LanguageService.instance.translate(
+                        'live_community_vote_title',
+                      ),
                       onPressed: _openCommunityVoteSheet,
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.black45,
@@ -3175,7 +3252,9 @@ class _LiveScreenState extends State<LiveScreen> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: LanguageService.instance.translate('approve'),
+                                tooltip: LanguageService.instance.translate(
+                                  'approve',
+                                ),
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () => _approveGuestRequest(request),
                                 icon: const Icon(
@@ -3184,7 +3263,9 @@ class _LiveScreenState extends State<LiveScreen> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: LanguageService.instance.translate('reject'),
+                                tooltip: LanguageService.instance.translate(
+                                  'reject',
+                                ),
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () => _rejectGuestRequest(request),
                                 icon: const Icon(
