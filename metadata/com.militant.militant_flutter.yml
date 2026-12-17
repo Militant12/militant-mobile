@@ -179,7 +179,7 @@ Builds:
 
   - versionName: 1.1.4
     versionCode: 144
-    commit: v1.1.4+144
+    commit: c0775eea76feab238ab83cac1a595ae91e13b15b
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@stable
