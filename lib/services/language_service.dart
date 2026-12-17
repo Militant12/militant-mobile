@@ -598,7 +598,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'mod_tab_sanctions': 'Sanctions',
       'mod_principles_title': 'Principes de modération',
       'mod_principles_text':
-          '• Égalité totale\n• Pas de hiérarchie\n• Décisions par consensus (70%)\n• Tout le monde peut voter\n• Modérateurs révocables',
+          '• Égalité totale\n• Pas de hiérarchie\n• Décisions par consensus\n• Tout le monde peut voter\n• Modérateurs révocables',
       'mod_apply_btn': 'Se porter candidat·e',
       'mod_apply_dialog_title': 'Se porter candidat·e',
       'mod_apply_dialog_desc':
@@ -1771,7 +1771,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'mod_tab_sanctions': 'Sanctions',
       'mod_principles_title': 'Moderation Principles',
       'mod_principles_text':
-          '• Total equality\n• No hierarchy\n• Consensus decisions (70%)\n• Everyone can vote\n• Revocable moderators',
+          '• Total equality\n• No hierarchy\n• Consensus decisions\n• Everyone can vote\n• Revocable moderators',
       'mod_apply_btn': 'Apply for Moderator',
       'mod_apply_dialog_title': 'Apply for Moderator',
       'mod_apply_dialog_desc': 'Explain why you want to become a moderator:',
@@ -3262,7 +3262,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'mod_tab_sanctions': 'Sanciones',
       'mod_principles_title': 'Principios de moderación',
       'mod_principles_text':
-          '• Igualdad total\n• Sin jerarquía\n• Decisiones por consenso (70%)\n• Todos pueden votar\n• Moderadores revocables',
+          '• Igualdad total\n• Sin jerarquía\n• Decisiones por consenso\n• Todos pueden votar\n• Moderadores revocables',
       'mod_apply_btn': 'Postularse como candidato/a',
       'mod_apply_dialog_title': 'Postularse como candidato/a',
       'mod_apply_dialog_desc':
@@ -4139,7 +4139,7 @@ class LanguageService extends ValueNotifier<Locale> {
       'mod_tab_sanctions': 'Punoj',
       'mod_principles_title': 'Principoj de moderigado',
       'mod_principles_text':
-          '• Plena egaleco\n• Neniu hierarkio\n• Decidoj per konsento (70%)\n• Ĉiuj povas voĉdoni\n• Revokeblaj moderigantoj',
+          '• Plena egaleco\n• Neniu hierarkio\n• Decidoj per konsento\n• Ĉiuj povas voĉdoni\n• Revokeblaj moderigantoj',
       'mod_apply_btn': 'Kandidatiĝi',
       'mod_apply_dialog_title': 'Kandidatiĝi',
       'mod_apply_dialog_desc':
