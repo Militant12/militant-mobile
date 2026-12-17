@@ -3023,6 +3023,17 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     final displayName = _displayNameController.text.trim();
     final displayedTitle = _currentLiveTitle ?? _roomController.text.trim();
     final isChatBlocked = _isLocalBlockedFromChat;
+    final screen = MediaQuery.sizeOf(context);
+    // Petits écrans : texte un peu plus grand et zone plus haute pour que les
+    // commentaires restent lisibles sur la vidéo.
+    final chatFontSize = screen.width < 380
+        ? AppTokens.fontBodyMedium + 2
+        : AppTokens.fontBodyMedium;
+    final chatHeight = (screen.height * 0.28).clamp(160.0, 260.0);
+    const chatShadows = [
+      Shadow(color: Colors.black87, blurRadius: 3),
+      Shadow(color: Colors.black54, blurRadius: 6),
+    ];
 
     return Stack(
       key: const ValueKey('live-room'),
@@ -3114,11 +3125,11 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                height: 180,
+                height: chatHeight,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: Colors.black.withValues(alpha: 0.5),
                     border: Border.all(color: Colors.white12),
                   ),
                   child: ClipRRect(
@@ -3141,17 +3152,18 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                                 : null,
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 6),
-                              child: RichText(
-                                text: TextSpan(
-                                  style: const TextStyle(
-                                    fontSize: AppTokens.fontBodyMedium,
-                                    height: 1.25,
+                              child: Text.rich(
+                                TextSpan(
+                                  style: TextStyle(
+                                    fontSize: chatFontSize,
+                                    height: 1.3,
+                                    shadows: chatShadows,
                                   ),
                                   children: [
                                     TextSpan(
                                       text: authorLabel,
                                       style: TextStyle(
-                                        color: Colors.red.shade200,
+                                        color: Colors.red.shade100,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
