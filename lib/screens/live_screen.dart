@@ -9,6 +9,7 @@ import '../widgets/common/common.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:livekit_client/livekit_client.dart';
+import 'package:livekit_client/livekit_client.dart' as lk show ConnectionState;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -763,6 +764,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
 
   void _startLivePing() {
     _stopLivePing();
+    _roomLostHandled = false;
     if (_streamingLiveId == null) return;
     // L'API ne compte une personne comme présente que si son dernier ping a
     // moins de 30 secondes : un ping toutes les 20 secondes garde le compte juste
@@ -1249,6 +1251,31 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     if (mounted) {
       setState(() {});
     }
+    // Salle perdue pour de bon (LiveKit a renoncé à se reconnecter) : sans cela
+    // le ping continuerait et le live resterait affiché pour tout le monde.
+    if (_isCreator &&
+        _streamingLiveId != null &&
+        !_roomLostHandled &&
+        _room?.connectionState == lk.ConnectionState.disconnected) {
+      _roomLostHandled = true;
+      unawaited(_endLostBroadcast());
+    }
+  }
+
+  bool _roomLostHandled = false;
+
+  Future<void> _endLostBroadcast() async {
+    _stopLivePing();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            LanguageService.instance.translate('live_connection_lost'),
+          ),
+        ),
+      );
+    }
+    await _disconnectRoom();
   }
 
   String _buildIdentity(String displayName, {int? userId}) {
@@ -1321,17 +1348,14 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _shareLive() async {
+    final liveId = _streamingLiveId;
+    if (liveId == null) return;
     final translate = LanguageService.instance.translate;
-    _api ??= await ApiService.getInstance();
-    var root = _api!.baseUrl;
-    if (root.endsWith('/api')) {
-      root = root.substring(0, root.length - 4);
-    } else if (root.contains('api.')) {
-      root = root.replaceAll('api.', '');
-    }
     final title = (_currentLiveTitle ?? _roomController.text).trim();
+    // Lien reconnu par l'application (liens profonds) : il ouvre ce live précis.
     await Share.share(
-      '${translate('live_share_text').replaceAll('{title}', title)}\n$root',
+      '${translate('live_share_text').replaceAll('{title}', title)}\n'
+      'https://militant.revlibertaire.com/live/$liveId',
     );
   }
 

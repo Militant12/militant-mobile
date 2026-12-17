@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import '../screens/group_detail_screen.dart';
+import '../screens/live_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/post_detail_screen.dart';
 import 'api_service.dart';
@@ -151,6 +152,14 @@ class DeepLinkService {
       }
     }
 
+    if (_matchesRoute(uri, const ['live', 'lives'])) {
+      final liveId = _extractId(uri, const ['live', 'lives']);
+      if (liveId != null) {
+        _handleLiveLink(liveId, uri);
+        return;
+      }
+    }
+
     if (_matchesRoute(uri, const [
       'post_detail.php',
       'post.php',
@@ -207,6 +216,18 @@ class DeepLinkService {
       MaterialPageRoute(
         builder: (_) => PostDetailScreen(postId: postId),
       ),
+    );
+  }
+
+  /// Ouvre le live cible (rejoint directement s'il est encore en cours).
+  void _handleLiveLink(int liveId, Uri originalUri) {
+    final navigator = _navigator;
+    if (navigator == null) {
+      _pendingUri = originalUri;
+      return;
+    }
+    navigator.push(
+      MaterialPageRoute(builder: (_) => LiveScreen(initialLiveId: liveId)),
     );
   }
 
