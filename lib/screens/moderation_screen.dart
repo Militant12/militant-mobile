@@ -190,17 +190,18 @@ class _ModerationScreenState extends State<ModerationScreen>
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
-            backgroundColor: theme.appBarTheme.backgroundColor,
-            title: Text(
-              lang.translate('mod_title'),
-              style: TextStyle(color: theme.textTheme.titleLarge?.color),
-            ),
+            title: Text(lang.translate('mod_title')),
+            titleTextStyle: context.text.headlineMedium,
+            centerTitle: false,
             bottom: TabBar(
               controller: _tabController,
+              // Quatre libellés longs (« Modérateurs », « Moderigantoj ») ne
+              // tiennent pas à égalité sur un petit écran : défilement horizontal.
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
               indicatorColor: context.colors.primary,
               labelColor: context.colors.primary,
-              // En mode clair, gris, en mode sombre, gris clair
-              unselectedLabelColor: theme.unselectedWidgetColor,
+              unselectedLabelColor: context.colors.onSurfaceVariant,
               tabs: [
                 Tab(text: lang.translate('mod_tab_reports')),
                 Tab(text: lang.translate('mod_tab_candidates')),
