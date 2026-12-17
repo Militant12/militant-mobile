@@ -1511,30 +1511,34 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     );
   }
 
-  List<VideoTrack> _participantTracks() {
+  /// Personnes « sur scène » : celles qui publient une caméra ou un micro
+  /// (les spectatrices et spectateurs ne publient rien). Une personne dont la
+  /// caméra est coupée reste visible avec son nom.
+  List<_StageTile> _stageTiles() {
     final room = _room;
     if (room == null) return [];
-    final tracks = <VideoTrack>[];
+    final tiles = <_StageTile>[];
 
-    final local = room.localParticipant;
-    if (local != null) {
-      for (final pub in local.videoTrackPublications) {
-        final t = pub.track;
-        if (t is VideoTrack && !pub.muted) {
-          tracks.add(t as VideoTrack);
-        }
-      }
-    }
-
-    for (final p in room.remoteParticipants.values) {
+    void add(Participant p) {
+      final publishes =
+          p.videoTrackPublications.isNotEmpty ||
+          p.audioTrackPublications.isNotEmpty;
+      if (!publishes) return;
+      VideoTrack? track;
       for (final pub in p.videoTrackPublications) {
         final t = pub.track;
         if (t is VideoTrack && !pub.muted) {
-          tracks.add(t as VideoTrack);
+          track = t;
+          break;
         }
       }
+      tiles.add(_StageTile(p, track));
     }
-    return tracks;
+
+    final local = room.localParticipant;
+    if (local != null) add(local);
+    room.remoteParticipants.values.forEach(add);
+    return tiles;
   }
 
   Widget _buildLiveBackdrop(String displayName) {
@@ -3042,7 +3046,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
 
   Widget _buildLiveRoom(BuildContext context) {
     final translate = LanguageService.instance.translate;
-    final tracks = _participantTracks();
+    final tiles = _stageTiles();
     final viewerCount = _viewerCount();
     final displayName = _displayNameController.text.trim();
     final displayedTitle = _currentLiveTitle ?? _roomController.text.trim();
@@ -3063,10 +3067,10 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
       key: const ValueKey('live-room'),
       fit: StackFit.expand,
       children: [
-        if (tracks.length > 1)
-          _buildMultiVideoGrid(tracks)
-        else if (tracks.length == 1)
-          VideoTrackRenderer(tracks.first, fit: VideoViewFit.cover)
+        if (tiles.length > 1)
+          _buildMultiVideoGrid(tiles)
+        else if (tiles.length == 1 && tiles.first.track != null)
+          _StageTileView(tile: tiles.first)
         else
           _buildLiveBackdrop(displayName),
         Positioned(
@@ -3658,12 +3662,13 @@ class _LiveViewer {
 
 const Object _sentinel = Object();
 
-Widget _buildMultiVideoGrid(List<VideoTrack> tracks) {
-  if (tracks.length == 2) {
+/// Mosaïque des personnes sur scène : une case par personne, son nom, et un
+/// contour vert quand elle parle.
+Widget _buildMultiVideoGrid(List<_StageTile> tiles) {
+  if (tiles.length == 2) {
     return Column(
       children: [
-        Expanded(child: VideoTrackRenderer(tracks[0], fit: VideoViewFit.cover)),
-        Expanded(child: VideoTrackRenderer(tracks[1], fit: VideoViewFit.cover)),
+        for (final t in tiles) Expanded(child: _StageTileView(tile: t)),
       ],
     );
   }
@@ -3671,15 +3676,121 @@ Widget _buildMultiVideoGrid(List<VideoTrack> tracks) {
   return GridView.builder(
     padding: EdgeInsets.zero,
     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: tracks.length <= 4 ? 2 : 3,
+      crossAxisCount: tiles.length <= 4 ? 2 : 3,
       crossAxisSpacing: 2,
       mainAxisSpacing: 2,
     ),
-    itemCount: tracks.length,
-    itemBuilder: (context, index) {
-      return VideoTrackRenderer(tracks[index], fit: VideoViewFit.cover);
-    },
+    itemCount: tiles.length,
+    itemBuilder: (context, index) => _StageTileView(tile: tiles[index]),
   );
+}
+
+class _StageTile {
+  const _StageTile(this.participant, this.track);
+
+  final Participant participant;
+  final VideoTrack? track;
+}
+
+/// Une case de la mosaïque : vidéo (ou initiale si la caméra est coupée), nom
+/// en bas à gauche, micro coupé, contour vert quand la personne parle.
+class _StageTileView extends StatelessWidget {
+  const _StageTileView({required this.tile});
+
+  final _StageTile tile;
+
+  String _name() {
+    final p = tile.participant;
+    final name = p.name.trim();
+    if (name.isNotEmpty) return name;
+    return p.identity.replaceFirst(RegExp(r'^u\d+-', caseSensitive: false), '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = tile.participant;
+    final name = _name();
+    final speaking = p.isSpeaking;
+    final track = tile.track;
+    final micOff = p.audioTrackPublications.every((pub) => pub.muted);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (track != null)
+          VideoTrackRenderer(track, fit: VideoViewFit.cover)
+        else
+          ColoredBox(
+            color: const Color(0xFF171314),
+            child: Center(
+              child: CircleAvatar(
+                radius: 36,
+                backgroundColor: AppColors.militantRed,
+                child: Text(
+                  name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Positioned(
+          left: 8,
+          bottom: 8,
+          right: 8,
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (micOff) ...[
+                      const Icon(Icons.mic_off, size: 14, color: Colors.white70),
+                      const SizedBox(width: 4),
+                    ],
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: speaking
+                    ? const Color(0xFF10B981)
+                    : Colors.transparent,
+                width: 3,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Pastille « modération » à côté du nom : fond rouge de la charte, texte
