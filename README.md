@@ -31,7 +31,17 @@
 
 Militant is a decentralized social network designed for activist movements and political organizations. This mobile app lets you connect to any self-hosted Militant instance.
 
-Current version: **1.1.3+143**.
+Current version: **1.1.4+144**.
+
+
+## What's new in 1.1.4 (build 144)
+
+- Messaging: send the same message to up to 10 people at once, and search inside a conversation.
+- Images: crop and rotate before sending.
+- Lives: grid of people on stage with names and a green outline for the speaker, floating hearts, camera switch, sharing by direct link, ending a reported live from the moderation tab, and a live that ends cleanly when the connection is lost.
+- Readability: comments are easier to read on small screens, and the full interface is available in Esperanto.
+- Profile: more fediverse networks.
+- Encrypted messaging (Matrix) is not part of this version.
 
 
 ## What's new in 1.1.3 (build 143)

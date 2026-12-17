@@ -1,0 +1,7 @@
+- Mensajes a varias personas: el mismo mensaje a un máximo de 10 personas.
+- Búsqueda dentro de una conversación.
+- Recortar y girar imágenes antes de enviarlas.
+- Directos: mosaico de personas en pantalla, corazones, cambio de cámara, compartir con enlace, final limpio si se pierde la conexión.
+- Moderación: cortar un directo denunciado.
+- Comentarios más legibles en pantallas pequeñas.
+- Interfaz completa en esperanto.

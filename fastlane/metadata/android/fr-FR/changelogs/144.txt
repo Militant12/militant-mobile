@@ -1,0 +1,7 @@
+- Messages à plusieurs : le même message envoyé à 10 personnes au plus.
+- Recherche dans une discussion.
+- Rognage et rotation des images avant envoi.
+- Lives : mosaïque des personnes à l'écran, cœurs, changement de caméra, partage par lien, fin propre si la connexion est perdue.
+- Modération : couper un live signalé.
+- Commentaires plus lisibles sur petits écrans.
+- Interface complète en espéranto.

@@ -1,0 +1,7 @@
+- Messages to several people: the same message sent to up to 10 people.
+- Search inside a conversation.
+- Crop and rotate images before sending.
+- Lives: grid of people on screen, hearts, camera switch, sharing by link, clean end when the connection is lost.
+- Moderation: end a reported live.
+- Comments easier to read on small screens.
+- Full interface in Esperanto.
