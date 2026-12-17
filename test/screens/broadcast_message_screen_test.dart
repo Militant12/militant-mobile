@@ -7,9 +7,10 @@ Map<String, dynamic> _friend(int id) => {'id': id, 'username': 'ami$id'};
 Widget _screen({
   required List<Map<String, dynamic>> friends,
   required Future<void> Function(int, String) sendTo,
+  Future<List<Map<String, dynamic>>> Function(String, int)? loadPeople,
 }) => MaterialApp(
   home: BroadcastMessageScreen(
-    loadFriends: (page) async => page == 1 ? friends : [],
+    loadPeople: loadPeople ?? (query, page) async => page == 1 ? friends : [],
     sendTo: sendTo,
   ),
 );
@@ -28,7 +29,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<ElevatedButton>(_sendButton).onPressed, isNull);
-    await tester.enterText(find.byType(TextField), '  Réunion jeudi  ');
+    await tester.enterText(find.byType(TextField).first, '  Réunion jeudi  ');
     await tester.tap(find.text('ami1'));
     await tester.tap(find.text('ami3'));
     await tester.pump();
@@ -85,7 +86,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'bonjour');
+    await tester.enterText(find.byType(TextField).first, 'bonjour');
     await tester.tap(find.text('ami1'));
     await tester.tap(find.text('ami2'));
     await tester.pump();
@@ -96,4 +97,37 @@ void main() {
     expect(find.text('1 / $kBroadcastMaxRecipients'), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
   });
+
+  testWidgets(
+    'la recherche remplace la liste et permet de choisir une personne',
+    (tester) async {
+      final queries = <String>[];
+      final sent = <int>[];
+      await tester.pumpWidget(
+        _screen(
+          friends: const [],
+          sendTo: (id, text) async => sent.add(id),
+          loadPeople: (query, page) async {
+            queries.add(query);
+            if (page > 1) return [];
+            return query.isEmpty ? [_friend(1)] : [_friend(42)];
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('ami1'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).last, 'louise');
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(queries, contains('louise'));
+      expect(find.text('ami1'), findsNothing);
+
+      await tester.enterText(find.byType(TextField).first, 'salut');
+      await tester.tap(find.text('ami42'));
+      await tester.pump();
+      await tester.tap(_sendButton);
+      await tester.pumpAndSettle();
+      expect(sent, [42]);
+    },
+  );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
@@ -11,10 +13,12 @@ const int kBroadcastMaxRecipients = 10;
 /// Envoie un même texte à plusieurs amies et amis : chaque personne le reçoit dans sa
 /// conversation privée, comme un message ordinaire.
 class BroadcastMessageScreen extends StatefulWidget {
-  const BroadcastMessageScreen({super.key, this.loadFriends, this.sendTo});
+  const BroadcastMessageScreen({super.key, this.loadPeople, this.sendTo});
 
-  /// Page d'amies et d'amis (1, 2, ...) ; par défaut, l'API.
-  final Future<List<Map<String, dynamic>>> Function(int page)? loadFriends;
+  /// Page de personnes (1, 2, ...) : sans recherche, amies, amis et personnes
+  /// suivies ; avec une recherche, les résultats. Par défaut, l'API.
+  final Future<List<Map<String, dynamic>>> Function(String query, int page)?
+  loadPeople;
 
   /// Envoi d'un texte à une personne ; par défaut, l'API.
   final Future<void> Function(int userId, String text)? sendTo;
@@ -25,6 +29,9 @@ class BroadcastMessageScreen extends StatefulWidget {
 
 class _BroadcastMessageScreenState extends State<BroadcastMessageScreen> {
   final _controller = TextEditingController();
+  final _searchController = TextEditingController();
+  Timer? _debounce;
+  String _query = '';
   final _scrollController = ScrollController();
   final List<Map<String, dynamic>> _friends = [];
   final Set<int> _selected = {};
@@ -45,6 +52,8 @@ class _BroadcastMessageScreenState extends State<BroadcastMessageScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -66,10 +75,15 @@ class _BroadcastMessageScreenState extends State<BroadcastMessageScreen> {
       _error = null;
     });
     try {
-      final page = await (widget.loadFriends ?? _loadFriendsFromApi)(_page);
-      if (!mounted) return;
+      final query = _query;
+      final page = await (widget.loadPeople ?? _loadPeopleFromApi)(
+        query,
+        _page,
+      );
+      if (!mounted || query != _query) return;
       setState(() {
-        _friends.addAll(page);
+        final known = _friends.map((u) => u['id']).toSet();
+        _friends.addAll(page.where((u) => known.add(u['id'])));
         _page++;
         if (page.isEmpty) _hasMore = false;
       });
@@ -94,15 +108,42 @@ class _BroadcastMessageScreenState extends State<BroadcastMessageScreen> {
     });
   }
 
-  Future<List<Map<String, dynamic>>> _loadFriendsFromApi(int page) async {
+  Future<List<Map<String, dynamic>>> _loadPeopleFromApi(
+    String query,
+    int page,
+  ) async {
     _api ??= await ApiService.getInstance();
-    final result = await _api!.getFriends(type: 'friends', page: page);
-    final raw = result['friends'] ?? result['data'] ?? [];
-    return (raw as List)
+    final List<dynamic> raw;
+    if (query.isEmpty) {
+      final friends = await _api!.getFriends(type: 'friends', page: page);
+      final following = await _api!.getFollows(type: 'following', page: page);
+      raw = [...(friends['friends'] ?? friends['data'] ?? []), ...following];
+    } else {
+      final found = await _api!.search(query, type: 'users', page: page);
+      raw = found['items'] is List ? found['items'] as List : [];
+    }
+    final me = await _api!.getCurrentUserId();
+    return raw
         .whereType<Map>()
         .map((user) => Map<String, dynamic>.from(user))
-        .where((user) => user['id'] is int)
+        .where((user) => user['id'] is int && user['id'] != me)
         .toList();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      final query = value.trim();
+      if (query == _query) return;
+      setState(() {
+        _query = query;
+        _friends.clear();
+        _page = 1;
+        _hasMore = true;
+        _error = null;
+      });
+      _loadFriends();
+    });
   }
 
   Future<void> _sendToApi(int userId, String text) async {
@@ -217,6 +258,19 @@ class _BroadcastMessageScreenState extends State<BroadcastMessageScreen> {
                   labelText: lang.translate('broadcast_message_label'),
                   helperText: lang.translate('broadcast_info'),
                   helperMaxLines: 3,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: TextField(
+                controller: _searchController,
+                enabled: !_isSending,
+                onChanged: _onSearchChanged,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: lang.translate('broadcast_search_hint'),
                 ),
               ),
             ),
