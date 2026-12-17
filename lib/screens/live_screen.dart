@@ -1692,6 +1692,45 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _endReportedLive(dynamic liveId) async {
+    final id = int.tryParse(liveId.toString());
+    if (id == null) return;
+    final translate = LanguageService.instance.translate;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(translate('live_moderation_end_title')),
+        content: Text(translate('live_moderation_end_body')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(translate('cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(translate('live_moderation_end_action')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      final api = await ApiService.getInstance();
+      await api.endLiveSession(id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(translate('live_moderation_end_done'))),
+      );
+      await _loadModerationReports();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(getFriendlyErrorMessage(e))));
+      }
+    }
+  }
+
   Widget _buildModerationTab(BuildContext context) {
     final theme = Theme.of(context);
     final translate = LanguageService.instance.translate;
@@ -1735,9 +1774,12 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                 final reporter =
                     report['reporter_name'] ??
                     translate('live_moderation_anonymous');
-                final reason =
-                    report['reason'] ??
-                    translate('live_moderation_other_reason');
+                final rawReason = report['reason']?.toString() ?? '';
+                final reasonKey = 'live_report_reason_$rawReason';
+                final reasonText = translate(reasonKey);
+                final reason = rawReason.isEmpty
+                    ? translate('live_moderation_other_reason')
+                    : (reasonText == reasonKey ? rawReason : reasonText);
                 final desc = report['description'] ?? '';
                 final liveId = report['live_id'];
 
@@ -1787,10 +1829,20 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                           ),
                       ],
                     ),
-                    trailing: IconButton(
-                      tooltip: translate('live_moderation_open_live'),
-                      icon: const Icon(Icons.chevron_right),
-                      onPressed: () => _joinDirectly(liveId),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: translate('live_moderation_end_action'),
+                          icon: const Icon(Icons.stop_circle_outlined),
+                          onPressed: () => _endReportedLive(liveId),
+                        ),
+                        IconButton(
+                          tooltip: translate('live_moderation_open_live'),
+                          icon: const Icon(Icons.chevron_right),
+                          onPressed: () => _joinDirectly(liveId),
+                        ),
+                      ],
                     ),
                     onTap: () => _joinDirectly(liveId),
                   ),
