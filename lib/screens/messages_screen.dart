@@ -7,6 +7,7 @@ import '../theme/theme_context.dart';
 import '../widgets/common/common.dart';
 import 'chat_screen.dart';
 import 'group_chat_screen.dart';
+import 'broadcast_message_screen.dart';
 import 'create_message_group_screen.dart';
 import 'matrix_e2ee_tab.dart';
 import '../utils/error_helper.dart';
@@ -200,22 +201,39 @@ class _MessagesScreenState extends State<MessagesScreen>
             titleTextStyle: context.text.headlineMedium,
             centerTitle: false,
             actions: [
-              if (kMatrixE2eeEnabled)
-                PopupMenuButton<String>(
-                  onSelected: (value) {
-                    if (value == 'e2ee') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => Scaffold(
-                            appBar: AppBar(title: const Text('E2EE')),
-                            body: const MatrixE2eeTab(),
-                          ),
+              PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'broadcast') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const BroadcastMessageScreen(),
+                      ),
+                    );
+                  } else if (value == 'e2ee') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => Scaffold(
+                          appBar: AppBar(title: const Text('E2EE')),
+                          body: const MatrixE2eeTab(),
                         ),
-                      );
-                    }
-                  },
-                  itemBuilder: (context) => [
+                      ),
+                    );
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem<String>(
+                    value: 'broadcast',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.forward_to_inbox_outlined),
+                        const SizedBox(width: 12),
+                        Text(lang.translate('broadcast_menu')),
+                      ],
+                    ),
+                  ),
+                  if (kMatrixE2eeEnabled)
                     PopupMenuItem<String>(
                       value: 'e2ee',
                       child: Row(
@@ -226,8 +244,8 @@ class _MessagesScreenState extends State<MessagesScreen>
                         ],
                       ),
                     ),
-                  ],
-                ),
+                ],
+              ),
             ],
             bottom: TabBar(
               controller: _tabController,

@@ -9,6 +9,7 @@ import 'package:militant/utils/page_categories.dart';
 void main() {
   const screens = [
     'lib/screens/moderation_screen.dart',
+    'lib/screens/broadcast_message_screen.dart',
     'lib/screens/live_screen.dart',
     'lib/screens/pages_screen.dart',
     'lib/screens/page_detail_screen.dart',
