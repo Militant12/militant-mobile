@@ -4,6 +4,7 @@ import 'package:militant/models/comment.dart';
 import 'package:militant/theme/app_theme.dart';
 import 'package:militant/utils/comment_threads.dart';
 import 'package:militant/widgets/comments/comment_thread_view.dart';
+import 'package:militant/widgets/common/app_avatar.dart';
 
 Comment _comment(int id, String user, {int? parentId, String? text}) => Comment(
   id: id,
@@ -128,5 +129,31 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('petit écran : les réponses gardent plus de largeur de texte', (
+    tester,
+  ) async {
+    Future<double> replyLeft(double width) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        app(
+          CommentThreadView(
+            thread: thread,
+            expanded: true,
+            onToggleExpanded: () {},
+            actions: actions,
+          ),
+        ),
+      );
+      final tiles = find.byType(AppAvatar);
+      return tester.getTopLeft(tiles.last).dx;
+    }
+
+    addTearDown(tester.view.reset);
+    final compact = await replyLeft(360);
+    final wide = await replyLeft(430);
+    expect(compact, lessThan(wide));
   });
 }

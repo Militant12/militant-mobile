@@ -51,12 +51,45 @@ const Map<String, String> commentReactionEmojis = {
 
 // Géométrie du fil : l'avatar principal, puis les réponses alignées sur le
 // texte du commentaire principal.
-const double _sidePadding = AppTokens.space16;
-const double _rootAvatarRadius = 18;
-const double _replyAvatarRadius = 14;
-const double _avatarGap = 10;
-const double _replyIndent = _sidePadding + _rootAvatarRadius * 2 + _avatarGap;
-const double _threadX = _sidePadding + _rootAvatarRadius;
+/// Mesures du fil. Sous 400 dp de large, avatars, marges et retrait des
+/// réponses se resserrent pour laisser plus de place au texte.
+class _Metrics {
+  const _Metrics._({
+    required this.sidePadding,
+    required this.rootAvatarRadius,
+    required this.replyAvatarRadius,
+    required this.avatarGap,
+    required this.bubbleStart,
+  });
+
+  factory _Metrics.of(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 400;
+    return compact
+        ? const _Metrics._(
+            sidePadding: AppTokens.space8,
+            rootAvatarRadius: 16,
+            replyAvatarRadius: 12,
+            avatarGap: 8,
+            bubbleStart: AppTokens.space8,
+          )
+        : const _Metrics._(
+            sidePadding: AppTokens.space16,
+            rootAvatarRadius: 18,
+            replyAvatarRadius: 14,
+            avatarGap: 10,
+            bubbleStart: AppTokens.space12,
+          );
+  }
+
+  final double sidePadding;
+  final double rootAvatarRadius;
+  final double replyAvatarRadius;
+  final double avatarGap;
+  final double bubbleStart;
+
+  double get replyIndent => sidePadding + rootAvatarRadius * 2 + avatarGap;
+  double get threadX => sidePadding + rootAvatarRadius;
+}
 
 /// Un commentaire principal, ses réponses sur un seul niveau et le bouton
 /// pour afficher les autres.
@@ -77,6 +110,7 @@ class CommentThreadView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = LanguageService.instance;
+    final m = _Metrics.of(context);
     final visible = thread.visibleReplies(expanded: expanded);
     final hidden = thread.hiddenReplyCount(expanded: expanded);
     final canCollapse = expanded && thread.replies.length > collapsedReplyCount;
@@ -85,18 +119,21 @@ class CommentThreadView extends StatelessWidget {
     final rows = <Widget>[
       for (var i = 0; i < visible.length; i++)
         _ThreadBranch(
+          metrics: m,
           // Centre de l'avatar de la réponse : marge du haut + rayon.
-          elbowY: AppTokens.space4 + _replyAvatarRadius,
+          elbowY: AppTokens.space4 + m.replyAvatarRadius,
           continues: i < visible.length - 1 || hasToggle,
           child: _CommentTile(
             comment: visible[i].comment,
             text: visible[i].displayText,
-            avatarRadius: _replyAvatarRadius,
+            avatarRadius: m.replyAvatarRadius,
+            metrics: m,
             actions: actions,
           ),
         ),
       if (hasToggle)
         _ThreadBranch(
+          metrics: m,
           elbowY: 24,
           continues: false,
           child: Align(
@@ -136,14 +173,16 @@ class CommentThreadView extends StatelessWidget {
                     color: context.colors.outlineVariant,
                     // Sous l'avatar principal (marge du haut + diamètre +
                     // espace) jusqu'en bas.
-                    startY: AppTokens.space4 + _rootAvatarRadius * 2 + 4,
+                    startY: AppTokens.space4 + m.rootAvatarRadius * 2 + 4,
+                    threadX: m.threadX,
                   ),
             child: Padding(
-              padding: const EdgeInsets.only(left: _sidePadding),
+              padding: EdgeInsets.only(left: m.sidePadding),
               child: _CommentTile(
                 comment: thread.root,
                 text: (t) => t,
-                avatarRadius: _rootAvatarRadius,
+                avatarRadius: m.rootAvatarRadius,
+                metrics: m,
                 actions: actions,
               ),
             ),
@@ -167,11 +206,13 @@ class CommentThreadView extends StatelessWidget {
 /// 45° vers la réponse, comme la diagonale du logo.
 class _ThreadBranch extends StatelessWidget {
   const _ThreadBranch({
+    required this.metrics,
     required this.elbowY,
     required this.continues,
     required this.child,
   });
 
+  final _Metrics metrics;
   final double elbowY;
   final bool continues;
   final Widget child;
@@ -183,9 +224,11 @@ class _ThreadBranch extends StatelessWidget {
         color: context.colors.outlineVariant,
         elbowY: elbowY,
         continues: continues,
+        threadX: metrics.threadX,
+        replyIndent: metrics.replyIndent,
       ),
       child: Padding(
-        padding: const EdgeInsets.only(left: _replyIndent),
+        padding: EdgeInsets.only(left: metrics.replyIndent),
         child: child,
       ),
     );
@@ -200,24 +243,31 @@ Paint _threadPaint(Color color) => Paint()
   ..strokeJoin = StrokeJoin.round;
 
 class _ThreadPainter extends CustomPainter {
-  _ThreadPainter({required this.color, required this.startY});
+  _ThreadPainter({
+    required this.color,
+    required this.startY,
+    required this.threadX,
+  });
 
   final Color color;
   final double startY;
+  final double threadX;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.height <= startY) return;
     canvas.drawLine(
-      const Offset(_threadX, 0) + Offset(0, startY),
-      Offset(_threadX, size.height),
+      Offset(threadX, startY),
+      Offset(threadX, size.height),
       _threadPaint(color),
     );
   }
 
   @override
   bool shouldRepaint(_ThreadPainter old) =>
-      old.color != color || old.startY != startY;
+      old.color != color ||
+      old.startY != startY ||
+      old.threadX != threadX;
 }
 
 class _ElbowPainter extends CustomPainter {
@@ -225,11 +275,15 @@ class _ElbowPainter extends CustomPainter {
     required this.color,
     required this.elbowY,
     required this.continues,
+    required this.threadX,
+    required this.replyIndent,
   });
 
   final Color color;
   final double elbowY;
   final bool continues;
+  final double threadX;
+  final double replyIndent;
 
   /// Longueur de la diagonale (même chose à l'horizontale et à la verticale).
   static const double _diagonal = 10;
@@ -242,15 +296,15 @@ class _ElbowPainter extends CustomPainter {
     final paint = _threadPaint(color);
     final turnY = elbowY - _diagonal;
     final path = Path()
-      ..moveTo(_threadX, 0)
-      ..lineTo(_threadX, turnY)
-      ..lineTo(_threadX + _diagonal, elbowY)
-      ..lineTo(_replyIndent - _gap, elbowY);
+      ..moveTo(threadX, 0)
+      ..lineTo(threadX, turnY)
+      ..lineTo(threadX + _diagonal, elbowY)
+      ..lineTo(replyIndent - _gap, elbowY);
     canvas.drawPath(path, paint);
     if (continues) {
       canvas.drawLine(
-        Offset(_threadX, turnY),
-        Offset(_threadX, size.height),
+        Offset(threadX, turnY),
+        Offset(threadX, size.height),
         paint,
       );
     }
@@ -258,7 +312,11 @@ class _ElbowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ElbowPainter old) =>
-      old.color != color || old.elbowY != elbowY || old.continues != continues;
+      old.color != color ||
+      old.elbowY != elbowY ||
+      old.continues != continues ||
+      old.threadX != threadX ||
+      old.replyIndent != replyIndent;
 }
 
 /// Avatar, bulle et actions d'un commentaire.
@@ -267,6 +325,7 @@ class _CommentTile extends StatelessWidget {
     required this.comment,
     required this.text,
     required this.avatarRadius,
+    required this.metrics,
     required this.actions,
   });
 
@@ -275,6 +334,7 @@ class _CommentTile extends StatelessWidget {
   /// Transforme le texte avant affichage (`@pseudo` des sous-réponses).
   final String Function(String) text;
   final double avatarRadius;
+  final _Metrics metrics;
   final CommentActions actions;
 
   @override
@@ -300,15 +360,15 @@ class _CommentTile extends StatelessWidget {
             name: comment.username,
             radius: avatarRadius,
           ),
-          const SizedBox(width: _avatarGap),
+          SizedBox(width: metrics.avatarGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTokens.space12,
+                  padding: EdgeInsets.fromLTRB(
+                    metrics.bubbleStart,
                     AppTokens.space8,
                     AppTokens.space4,
                     AppTokens.space8,
