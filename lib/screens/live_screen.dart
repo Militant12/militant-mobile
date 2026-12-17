@@ -3141,6 +3141,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
                     child: TextField(
                       controller: _chatInputController,
                       enabled: !isChatBlocked,
+                      inputFormatters: [LengthLimitingTextInputFormatter(500)],
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: AppTokens.fontBodyMedium,
