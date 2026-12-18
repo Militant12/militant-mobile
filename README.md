@@ -31,8 +31,12 @@
 
 Militant is a decentralized social network designed for activist movements and political organizations. This mobile app lets you connect to any self-hosted Militant instance.
 
-Current version: **1.1.4+146**.
+Current version: **1.1.4+147**.
 
+
+## What's new in 1.1.4 (build 147)
+
+- Privacy: link previews and calls no longer rely on Google servers.
 
 ## What's new in 1.1.4 (build 146)
 
