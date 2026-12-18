@@ -1,0 +1,1 @@
+- Versión libre: eliminado un motor de vídeo propietario sin uso.

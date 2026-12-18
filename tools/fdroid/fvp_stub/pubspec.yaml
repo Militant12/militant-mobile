@@ -1,0 +1,6 @@
+name: fvp
+description: Substitut sans moteur natif pour la variante libre (libmdk est propriétaire).
+version: 0.35.2
+publish_to: none
+environment:
+  sdk: '>=3.0.0 <4.0.0'

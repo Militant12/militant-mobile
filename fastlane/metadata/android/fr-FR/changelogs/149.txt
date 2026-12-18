@@ -1,0 +1,1 @@
+- Version libre : retrait d'un moteur vidéo propriétaire inutilisé.

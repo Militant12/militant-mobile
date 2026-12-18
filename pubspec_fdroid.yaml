@@ -1,7 +1,7 @@
 name: militant
 description: "Le réseau social militant décentralisé"
 publish_to: "none"
-version: 1.1.4+148
+version: 1.1.4+149
 
 environment:
   sdk: ^3.9.0
@@ -52,6 +52,9 @@ dependency_overrides:
   # Android plugin, so Flutter cannot package the proprietary SDK in F-Droid.
   onesignal_flutter:
     path: tools/fdroid/onesignal_flutter_stub
+  # fvp embarque libmdk (propriétaire), inutile sur Android.
+  fvp:
+    path: tools/fdroid/fvp_stub
   # Matrix est absent des builds pour le moment (pas de bibliothèque native).
   flutter_vodozemac:
     path: tools/stubs/flutter_vodozemac

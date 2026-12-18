@@ -1,0 +1,1 @@
+- Libre build: unused proprietary video engine removed.
