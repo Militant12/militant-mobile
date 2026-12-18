@@ -1,0 +1,3 @@
+- Directos: se reanudan al volver a la aplicación.
+- Perfil: logotipos reales de las redes sociales.
+- Privacidad: las vistas previas de enlaces y las llamadas ya no dependen de Google.

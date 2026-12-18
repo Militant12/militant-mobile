@@ -1,0 +1,3 @@
+- Lives : reprise automatique quand on revient dans l'application.
+- Profil : vrais logos des réseaux sociaux.
+- Vie privée : plus aucun recours à Google pour les aperçus de liens et les appels.
