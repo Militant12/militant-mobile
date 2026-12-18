@@ -468,9 +468,9 @@ class LanguageService extends ValueNotifier<Locale> {
       'notifications_provider_ntfy': 'ntfy (Auto-hébergé, Dégooglisé)',
       'notifications_provider_ntfy_subtitle':
           'Serveur souverain push.revlibertaire.com (Recommandé)',
-      'notifications_provider_onesignal': 'OneSignal (Google / Apple)',
+      'notifications_provider_onesignal': 'OneSignal (Google)',
       'notifications_provider_onesignal_subtitle':
-          'Utilise les services propriétaires Google Play & Apple APNs',
+          'Utilise les services propriétaires Google Play',
       'notifications_provider_both': 'Double diffusion (ntfy + OneSignal)',
       'notifications_provider_both_subtitle':
           'Écoute les deux systèmes en parallèle',
@@ -1670,9 +1670,9 @@ class LanguageService extends ValueNotifier<Locale> {
       'notifications_provider_ntfy': 'ntfy (Self-hosted, DeGoogled)',
       'notifications_provider_ntfy_subtitle':
           'Sovereign push.revlibertaire.com server (Recommended)',
-      'notifications_provider_onesignal': 'OneSignal (Google / Apple)',
+      'notifications_provider_onesignal': 'OneSignal (Google)',
       'notifications_provider_onesignal_subtitle':
-          'Uses proprietary Google Play & Apple APNs services',
+          'Uses proprietary Google Play services',
       'notifications_provider_both': 'Dual delivery (ntfy + OneSignal)',
       'notifications_provider_both_subtitle':
           'Listens to both systems in parallel',
@@ -2866,9 +2866,9 @@ class LanguageService extends ValueNotifier<Locale> {
       'notifications_provider_ntfy': 'ntfy (Autohospedado, Desgooglizado)',
       'notifications_provider_ntfy_subtitle':
           'Servidor soberano push.revlibertaire.com (Recomendado)',
-      'notifications_provider_onesignal': 'OneSignal (Google / Apple)',
+      'notifications_provider_onesignal': 'OneSignal (Google)',
       'notifications_provider_onesignal_subtitle':
-          'Utiliza servicios propietarios de Google Play y Apple APNs',
+          'Utiliza servicios propietarios de Google Play',
       'notifications_provider_both': 'Doble difusión (ntfy + OneSignal)',
       'notifications_provider_both_subtitle':
           'Escucha ambos sistemas en paralelo',
@@ -4083,9 +4083,9 @@ class LanguageService extends ValueNotifier<Locale> {
       'notifications_provider_ntfy': 'ntfy (memgastigita, sen Google)',
       'notifications_provider_ntfy_subtitle':
           'Memadministrata servilo push.revlibertaire.com (rekomendita)',
-      'notifications_provider_onesignal': 'OneSignal (Google / Apple)',
+      'notifications_provider_onesignal': 'OneSignal (Google)',
       'notifications_provider_onesignal_subtitle':
-          'Uzas la proprietajn servojn Google Play kaj Apple APNs',
+          'Uzas la proprietajn servojn Google Play',
       'notifications_provider_both': 'Duobla liverado (ntfy + OneSignal)',
       'notifications_provider_both_subtitle':
           'Aŭskultas ambaŭ sistemojn paralele',

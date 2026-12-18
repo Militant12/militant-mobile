@@ -662,13 +662,6 @@ class GroupCallService {
           AndroidAudioConfiguration.communication,
         );
         await Helper.setSpeakerphoneOnButPreferBluetooth();
-      } else if (WebRTC.platformIsIOS) {
-        await Helper.setAppleAudioIOMode(
-          AppleAudioIOMode.localAndRemote,
-          preferSpeakerOutput: true,
-        );
-        await Helper.ensureAudioSession();
-        await Helper.setSpeakerphoneOnButPreferBluetooth();
       }
     } catch (e) {
       debugPrint('[LiveKit][group] audio session config failed: $e');
@@ -681,8 +674,6 @@ class GroupCallService {
     try {
       if (WebRTC.platformIsAndroid) {
         await Helper.clearAndroidCommunicationDevice();
-      } else if (WebRTC.platformIsIOS) {
-        await Helper.setAppleAudioIOMode(AppleAudioIOMode.none);
       }
     } catch (e) {
       debugPrint('[LiveKit][group] audio session restore failed: $e');

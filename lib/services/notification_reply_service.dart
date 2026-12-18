@@ -20,7 +20,7 @@ class NotificationReplyService {
 
   Future<void> initialize() async {
     if (_isInitialized) return;
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     final provider = await NtfyPushService.instance.getSelectedProvider();
     if (provider == PushProvider.onesignal || provider == PushProvider.both) {
@@ -33,7 +33,7 @@ class NotificationReplyService {
   /// Initialise l'écouteur OneSignal si activé dynamiquement
   void enableOneSignalListener() {
     if (_oneSignalListenerAdded) return;
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     try {
       OneSignal.Notifications.addClickListener(_handleNotificationClick);

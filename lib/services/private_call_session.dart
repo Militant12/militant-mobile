@@ -350,17 +350,6 @@ class PrivateCallSession extends ChangeNotifier {
         } else {
           await Helper.setSpeakerphoneOn(false);
         }
-      } else if (WebRTC.platformIsIOS) {
-        await Helper.setAppleAudioIOMode(
-          AppleAudioIOMode.localAndRemote,
-          preferSpeakerOutput: preferSpeaker,
-        );
-        await Helper.ensureAudioSession();
-        if (preferSpeaker) {
-          await Helper.setSpeakerphoneOnButPreferBluetooth();
-        } else {
-          await Helper.setSpeakerphoneOn(false);
-        }
       }
       isSpeakerOn = preferSpeaker;
       _log('audio session configured (communication, preferSpeaker=$preferSpeaker)');
@@ -375,8 +364,6 @@ class PrivateCallSession extends ChangeNotifier {
     try {
       if (WebRTC.platformIsAndroid) {
         await Helper.clearAndroidCommunicationDevice();
-      } else if (WebRTC.platformIsIOS) {
-        await Helper.setAppleAudioIOMode(AppleAudioIOMode.none);
       }
     } catch (e) {
       _log('failed to restore audio session: $e');

@@ -121,9 +121,9 @@ class NtfyPushService {
     await prefs.setString(_prefKeyProvider, provider.key);
   }
 
-  /// Demande la permission de notification système (Android 13+ POST_NOTIFICATIONS / iOS)
+  /// Demande la permission de notification système (Android 13+ POST_NOTIFICATIONS)
   Future<bool> requestNotificationPermission() async {
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return true;
+    if (kIsWeb || !Platform.isAndroid) return true;
     try {
       final status = await Permission.notification.status;
       if (!status.isGranted) {
@@ -145,7 +145,7 @@ class NtfyPushService {
     String? serverUrl,
     String? topicPrefix,
   }) async {
-    // S'assurer que la permission système Android 13+ / iOS est demandée
+    // S'assurer que la permission système Android 13+ est demandée
     await requestNotificationPermission();
 
     if (_isRunning && _currentUserId == userId) {

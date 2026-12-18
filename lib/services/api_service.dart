@@ -220,7 +220,7 @@ class ApiService {
   /// Initialise OneSignal dynamiquement avec l'App ID du serveur
   Future<void> initializeOneSignal() async {
     // Only on supported platforms
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
+    if (kIsWeb || !Platform.isAndroid) {
       return;
     }
 
@@ -239,7 +239,7 @@ class ApiService {
   }
 
   bool get _supportsNativePush =>
-      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+      !kIsWeb && Platform.isAndroid;
 
   Future<void> _disableOneSignalPush() async {
     if (!_supportsNativePush) return;
@@ -271,7 +271,7 @@ class ApiService {
     final provider = await NtfyPushService.instance.getSelectedProvider();
     print('[ApiService] Initialisation Push avec provider: ${provider.name}');
 
-    // Demander systématiquement la permission Android 13+ (POST_NOTIFICATIONS) / iOS
+    // Demander systématiquement la permission Android 13+ (POST_NOTIFICATIONS)
     await NtfyPushService.instance.requestNotificationPermission();
 
     final parsedUserId = userId is int
@@ -305,7 +305,7 @@ class ApiService {
         final externalId = oneSignalExternalIdFromUserId(parsedUserId);
         if (externalId.isNotEmpty &&
             !kIsWeb &&
-            (Platform.isAndroid || Platform.isIOS)) {
+            Platform.isAndroid) {
           try {
             print('[ApiService] OneSignal Login avec External ID: $externalId');
             await OneSignal.login(externalId);

@@ -269,17 +269,6 @@ Ajoutez dans `android/app/src/main/AndroidManifest.xml` :
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-## Permissions iOS
-
-Ajoutez dans `ios/Runner/Info.plist` :
-
-```xml
-<key>NSCameraUsageDescription</key>
-<string>Militant a besoin d'accéder à votre caméra pour les appels vidéo</string>
-<key>NSMicrophoneUsageDescription</key>
-<string>Militant a besoin d'accéder à votre microphone pour les appels</string>
-```
-
 ## Migration de la base de données
 
 Exécutez le script SQL :

@@ -41,7 +41,7 @@ void main() async {
   );
 
   // Initialize OneSignal Debugging only on supported platforms
-  if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+  if (!kIsWeb && Platform.isAndroid) {
     try {
       OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
     } catch (_) {}

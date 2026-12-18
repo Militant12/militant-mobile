@@ -114,7 +114,7 @@ class MatrixMessagingService extends ChangeNotifier {
       final savedDeviceId = prefs.getString(devKey);
 
       final body = <String, dynamic>{
-        'device_label': Platform.isIOS ? 'Militant iOS' : 'Militant Android',
+        'device_label': 'Militant Android',
       };
       if (savedDeviceId != null && savedDeviceId.isNotEmpty) {
         body['device_id'] = savedDeviceId;
@@ -175,7 +175,7 @@ class MatrixMessagingService extends ChangeNotifier {
         newToken: accessToken,
         newHomeserver: Uri.parse(homeserverUrl),
         newUserID: matrixUserId,
-        newDeviceName: Platform.isIOS ? 'Militant iOS' : 'Militant Android',
+        newDeviceName: 'Militant Android',
         newDeviceID: deviceId,
         waitForFirstSync: false,
       );

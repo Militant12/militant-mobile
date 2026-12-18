@@ -79,7 +79,6 @@ Builds:
     srclibs:
       - flutter@stable
     rm:
-      - ios
       - linux
       - macos
       - web
@@ -99,7 +98,6 @@ Builds:
     srclibs:
       - flutter@stable
     rm:
-      - ios
       - linux
       - macos
       - web
@@ -120,7 +118,6 @@ Builds:
     srclibs:
       - flutter@stable
     rm:
-      - ios
       - linux
       - macos
       - web
@@ -141,7 +138,6 @@ Builds:
     srclibs:
       - flutter@stable
     rm:
-      - ios
       - linux
       - macos
       - web

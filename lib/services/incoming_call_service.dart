@@ -33,7 +33,7 @@ class IncomingCallService {
 
   Future<void> initialize() async {
     if (_isInitialized) return;
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     _callKit.init(
       onAccept: _handleCallAccept,
@@ -56,7 +56,7 @@ class IncomingCallService {
   /// Active les écouteurs OneSignal pour les appels si OneSignal est activé
   void enableOneSignalListener() {
     if (_oneSignalListenerAdded) return;
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     try {
       OneSignal.Notifications.addForegroundWillDisplayListener((event) async {

@@ -25,7 +25,7 @@ class MessageNotificationService {
 
   Future<void> initialize() async {
     if (_isInitialized) return;
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     // Écouter les notifications OneSignal en avant-plan pour les messages (si OneSignal actif)
     final provider = await NtfyPushService.instance.getSelectedProvider();
@@ -70,7 +70,7 @@ class MessageNotificationService {
   /// Initialise l'écouteur OneSignal en avant-plan si activé dynamiquement
   void enableOneSignalListener() {
     if (_oneSignalListenerAdded) return;
-    if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     try {
       OneSignal.Notifications.addForegroundWillDisplayListener((event) async {

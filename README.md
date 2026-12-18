@@ -9,7 +9,6 @@
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.0+-0175C2?style=flat&logo=dart" alt="Dart"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat" alt="License"></a>
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android" alt="Android">
-  <img src="https://img.shields.io/badge/iOS-Coming%20Soon-999999?style=flat&logo=apple" alt="iOS">
 </p>
 
 <p align="center">
@@ -340,7 +339,6 @@ militant_flutter/
 │       ├── api_service.dart
 │       └── language_service.dart
 ├── android/                         # Android configuration
-├── ios/                             # iOS configuration
 ├── assets/
 │   ├── logo.svg                    # App logo
 │   ├── badges/                     # Activist badges (mobile exclusive)
