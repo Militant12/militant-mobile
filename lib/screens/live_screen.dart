@@ -1194,11 +1194,10 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
     _stopLiveCommentsPolling();
 
     if (isCreator && liveId != null) {
-      try {
-        final api = await ApiService.getInstance();
-        await api.endLiveSession(liveId);
-      } catch (e) {
-        debugPrint('Error ending live session: $e');
+      if (!await _tryEndLiveSession(liveId)) {
+        // Réseau pas encore revenu (retour d'arrière-plan, par exemple) : on
+        // réessaie en tâche de fond pour que le live ne reste pas affiché.
+        unawaited(_retryEndLiveSession(liveId));
       }
     }
 
@@ -1244,6 +1243,24 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
         _isSuspendedByConsensus = false;
       }
       unawaited(_loadDiscoveryLives());
+    }
+  }
+
+  Future<bool> _tryEndLiveSession(int liveId) async {
+    try {
+      final api = await ApiService.getInstance();
+      await api.endLiveSession(liveId);
+      return true;
+    } catch (e) {
+      debugPrint('Error ending live session: $e');
+      return false;
+    }
+  }
+
+  Future<void> _retryEndLiveSession(int liveId) async {
+    for (final delay in const [2, 5, 10, 20]) {
+      await Future<void>.delayed(Duration(seconds: delay));
+      if (await _tryEndLiveSession(liveId)) return;
     }
   }
 
