@@ -35,7 +35,7 @@ Binaries: https://forge.anarbib.org/Militant/militant-mobile/releases/download/v
 Builds:
   - versionName: 1.1.4
     versionCode: 149
-    commit: f6666c51845436e2a70bf31b02326b3a7ccdda04
+    commit: fb237302434a1875f33c60a044c592fa67507b06
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@stable
