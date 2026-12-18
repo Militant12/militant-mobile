@@ -14,10 +14,7 @@ class WebRtcConfigService {
   static const bool _preferUdpTurnOnMobileNetwork = false;
 
   static const List<Map<String, dynamic>> _defaultIceServers = [
-    {'urls': 'stun:stun.l.google.com:19302'},
-    {'urls': 'stun:stun1.l.google.com:19302'},
-    {'urls': 'stun:stun2.l.google.com:19302'},
-    {'urls': 'stun:stun.cloudflare.com:3478'},
+    {'urls': 'stun:turn.revlibertaire.com:3478'},
   ];
 
   static Future<Map<String, dynamic>> buildRtcConfiguration(
