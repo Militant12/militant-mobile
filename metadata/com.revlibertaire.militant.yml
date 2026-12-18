@@ -9,22 +9,6 @@ IssueTracker: https://gitlab.com/militant1/militant-flutter/-/issues
 Changelog: https://forge.anarbib.org/Militant/militant-mobile/releases
 
 AutoName: Militant
-Summary: Le réseau social militant décentralisé, autonome et sans publicité.
-Description: |-
-  Militant est le réseau social décentralisé conçu pour les activistes, collectifs,
-  syndicats et militants engagés.
-
-  Reprenez le contrôle de vos échanges avec une plateforme libre, sans algorithme
-  d'enfermement, sans publicité et respectueuse de votre vie privée.
-
-  Fonctionnalités principales :
-  • Fil d'actualité chronologique et direct
-  • Communautés et groupes d'action
-  • Messagerie instantanée sécurisée
-  • Intégration Fediverse / ActivityPub
-  • Notifications libres via ntfy (dégooglisé)
-  • Partage multimédia sans censure algorithmique
-  • Agenda et événements militants
 
 RepoType: git
 Repo: https://forge.anarbib.org/Militant/militant-mobile.git
@@ -59,6 +43,7 @@ Builds:
       - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy
         --dart-define=FDROID_BUILD=true
+    ndk: 28.0.13004108
 
 AllowedAPKSigningKeys: 5504129fd83fd7dae306c73aaf4396fd6ff651460236117460000054ba12db40
 
