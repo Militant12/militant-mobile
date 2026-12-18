@@ -1495,7 +1495,7 @@ class ProfileScreenState extends State<ProfileScreen>
             tooltip: socialKey == 'website'
                 ? LanguageService.instance.translate('website_label')
                 : socialKey[0].toUpperCase() + socialKey.substring(1),
-            icon: FediverseSocialIcons.networks.containsKey(socialKey)
+            icon: FediverseSocialIcons.hasIcon(socialKey)
                 ? FediverseSocialIcons.buildIcon(socialKey, size: 22)
                 : Icon(social['icon'] as IconData, size: 24),
             color: context.colors.onPrimaryContainer,
