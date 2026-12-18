@@ -264,8 +264,8 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
 
     if (mounted) {
       setState(() {
-        _faviconUrl =
-            'https://www.google.com/s2/favicons?domain=${uri.host}&sz=128';
+        // L'icône est demandée au site lui-même, jamais à un service tiers.
+        _faviconUrl = uri.resolve('/favicon.ico').toString();
       });
     }
 
@@ -307,7 +307,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
           body = response.body; // Fallback par défaut
         }
 
-        // 3. Chercher un favicon dans le HTML si google service échoue ou en complément
+        // 3. Préférer l'icône déclarée dans le HTML
         final iconReg = RegExp(
           r'<link[^>]+(?:rel=["'
           "'"
