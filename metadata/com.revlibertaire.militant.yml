@@ -29,6 +29,7 @@ Builds:
     prebuild:
       - git -C $$flutter$$ checkout -f 3.41.6
       - cp pubspec_fdroid.yaml pubspec.yaml
+      - sed -i -e '/org\.gradle\.java\.home/d' android/gradle.properties
       - sed -i -e '/com\.google\.gms\.google-services/d' android/settings.gradle.kts
       - sed -i -e '/com\.google\.gms\.google-services/d' -e '/com\.onesignal:/d' android/app/build.gradle.kts
       - export PUB_CACHE=$(pwd)/.pub-cache
