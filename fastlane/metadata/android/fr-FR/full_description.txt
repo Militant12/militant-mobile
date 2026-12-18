@@ -3,7 +3,7 @@ Militant est le réseau social décentralisé conçu pour les activistes, collec
 Reprenez le contrôle de vos échanges avec une plateforme libre, sans algorithme d'enfermement, sans publicité et respectueuse de votre vie privée.
 
 Fonctionnalités principales :
-• Fil d'actualité chronologique et direct : Ne manquez aucune publication de vos camarades.
+• Fil d'actualité chronologique et direct : Ne manquez aucune publication de vos compagnes et compagnons.
 • Communautés et groupes : Créez et gérez des groupes de discussion thématiques ou d'action.
 • Messagerie instantanée sécurisée : Échangez en privé ou en groupe en toute sérénité.
 • Intégration Fediverse / ActivityPub : Interagissez avec l'écosystème décentralisé global.

@@ -3,7 +3,7 @@ Militant es la red social descentralizada diseñada para activistas, colectivos,
 Recupera el control de tus comunicaciones con una plataforma libre, sin algoritmos opacos, sin anuncios y respetuosa con tu privacidad.
 
 Características destacadas:
-• Muro cronológico y directo: No te pierdas ninguna publicación de tus compañeros.
+• Muro cronológico y directo: No te pierdas ninguna publicación de tus compañeras y compañeros.
 • Comunidades y grupos: Crea y administra grupos de acción temática o local.
 • Mensajería instantánea: Comunícate de forma privada o en grupo con total confianza.
 • Fediverse / ActivityPub: Conéctate con la red descentralizada global.

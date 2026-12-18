@@ -3,7 +3,7 @@ Militant is the decentralized social network built for activists, grassroots gro
 Take back control of your communication with a free, open platform—free of algorithmic manipulation, advertisements, and tracking.
 
 Key Features:
-• Real-time chronological feed: Never miss an update from your comrades.
+• Real-time chronological feed: Never miss an update from your companions.
 • Communities and Groups: Organize and join local or thematic action groups.
 • Secure Instant Messaging: Chat in direct messages or group discussions with confidence.
 • Fediverse & ActivityPub: Connect seamlessly with the broader decentralized network.
