@@ -1,6 +1,6 @@
 Categories:
   - Internet
-  - Social
+  - Social Network
 License: GPL-3.0-or-later
 AuthorName: Militant
 WebSite: https://joinmilitant.revlibertaire.com
@@ -28,14 +28,12 @@ Description: |-
 
 RepoType: git
 Repo: https://forge.anarbib.org/Militant/militant-mobile.git
-
-
 Binaries: https://forge.anarbib.org/Militant/militant-mobile/releases/download/v%v%2B%c/militant-fdroid.apk
 
 Builds:
   - versionName: 1.1.4
     versionCode: 149
-    commit: fb237302434a1875f33c60a044c592fa67507b06
+    commit: 0cbfe4f471253cc8b6f3eee63990c95450792952
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@stable
