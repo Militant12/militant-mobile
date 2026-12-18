@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variante libre (store militant, F-Droid) : retire les déclarations Google et
+     OneSignal héritées du manifeste principal et des plugins. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <meta-data android:name="com.onesignal.NotificationIcon" tools:node="remove" />
+        <meta-data android:name="com.onesignal.NotificationAccentColor" tools:node="remove" />
+        <meta-data android:name="com.onesignal.NotificationServiceExtension" tools:node="remove" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" tools:node="remove" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" tools:node="remove" />
+        <service android:name="com.google.android.gms.metadata.ModuleDependencies" tools:node="remove" />
+    </application>
+</manifest>

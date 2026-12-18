@@ -1,0 +1,4 @@
+- Libre build: last Google declarations removed.
+- Lives: they resume when you come back to the app.
+- Profile: real social network logos.
+- Privacy: link previews and calls no longer rely on Google servers.

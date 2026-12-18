@@ -86,6 +86,11 @@ android {
         }
     }
 
+    // La variante libre retire aussi les déclarations Google du manifeste.
+    if (isFdroidBuild) {
+        sourceSets.getByName("release").manifest.srcFile("src/fdroid/AndroidManifest.xml")
+    }
+
     // La variante F-Droid ne compile pas l'extension Android OneSignal.
     // Le SDK Flutter est remplacé par un adaptateur Dart sans dépendance native
     // dans scripts/build_fdroid.sh.
