@@ -1275,11 +1275,85 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
         !_roomLostHandled &&
         _room?.connectionState == lk.ConnectionState.disconnected) {
       _roomLostHandled = true;
-      unawaited(_endLostBroadcast());
+      unawaited(_recoverBroadcastRoom());
     }
   }
 
   bool _roomLostHandled = false;
+
+  bool _recoveringRoom = false;
+
+  /// Salle perdue (retour d'arrière-plan, coupure réseau) : on se reconnecte
+  /// avec la même identité pour que le live continue. Le ping garde le live
+  /// actif pendant ce temps ; si rien ne revient, le live est terminé.
+  Future<void> _recoverBroadcastRoom() async {
+    if (_recoveringRoom) return;
+    _recoveringRoom = true;
+    try {
+      for (final delay in const [0, 2, 5, 10, 20]) {
+        if (delay > 0) await Future<void>.delayed(Duration(seconds: delay));
+        if (!mounted || _streamingLiveId == null) return;
+        if (await _reconnectBroadcastRoom()) {
+          _roomLostHandled = false;
+          return;
+        }
+      }
+    } finally {
+      _recoveringRoom = false;
+    }
+    if (mounted && _streamingLiveId != null) await _endLostBroadcast();
+  }
+
+  Future<bool> _reconnectBroadcastRoom() async {
+    final liveId = _streamingLiveId;
+    if (liveId == null) return false;
+    Room? fresh;
+    try {
+      final displayName = _displayNameController.text.trim();
+      final creds = await LiveKitTokenService.issueJoinCredentials(
+        roomName: 'live-$liveId',
+        identity:
+            _sessionIdentity ??
+            _buildIdentity(displayName, userId: _currentUserId),
+        displayName: displayName,
+        canPublish: true,
+        useDeviceOverrides: _isMilitantTechnician,
+        liveId: liveId,
+      );
+      final wsUrl = await LiveKitRuntimeConfig.effectiveServerUrl(
+        fromApi: creds.serverUrlFromApi,
+        useDeviceOverrides: _isMilitantTechnician,
+      );
+      if (wsUrl.isEmpty) return false;
+      fresh = Room(
+        roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
+      );
+      fresh.addListener(_handleRoomChanged);
+      await fresh.connect(wsUrl, creds.token);
+      final local = fresh.localParticipant;
+      await local?.setCameraEnabled(_cameraEnabled);
+      await local?.setMicrophoneEnabled(_microphoneEnabled);
+      if (!mounted) {
+        await fresh.dispose();
+        return false;
+      }
+      final old = _room;
+      setState(() => _room = fresh);
+      old?.removeListener(_handleRoomChanged);
+      try {
+        await old?.dispose();
+      } catch (_) {}
+      await _attachLivekitChatListener(fresh);
+      unawaited(_sendLivePing());
+      return true;
+    } catch (e) {
+      debugPrint('Reconnexion du live impossible : $e');
+      try {
+        await fresh?.dispose();
+      } catch (_) {}
+      return false;
+    }
+  }
 
   Future<void> _endLostBroadcast() async {
     _stopLivePing();
