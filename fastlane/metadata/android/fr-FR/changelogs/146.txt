@@ -1,0 +1,2 @@
+- Lives : reprise automatique quand on revient dans l'application.
+- Profil : vrais logos des réseaux sociaux.

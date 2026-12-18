@@ -1,0 +1,2 @@
+- Lives: they resume when you come back to the app.
+- Profile: real social network logos.

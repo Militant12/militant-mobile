@@ -1,0 +1,2 @@
+- Directos: se reanudan al volver a la aplicación.
+- Perfil: logotipos reales de las redes sociales.

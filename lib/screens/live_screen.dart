@@ -1187,6 +1187,7 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _disconnectRoom() async {
+    _liveGeneration++;
     final liveId = _streamingLiveId;
     final isCreator = _isCreator;
 
@@ -1281,30 +1282,65 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
 
   bool _roomLostHandled = false;
 
-  bool _recoveringRoom = false;
+  // Change à chaque fin ou remplacement du live : une reconnexion commencée
+  // avant ne doit plus rien publier après.
+  int _liveGeneration = 0;
+  int? _recoveringGeneration;
+
+  bool _isSameBroadcast(int generation) =>
+      mounted && _streamingLiveId != null && _liveGeneration == generation;
+
+  bool get _isInForeground {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
+  /// Android refuse la caméra en arrière-plan : on attend le retour.
+  Future<void> _waitForForeground(int generation) async {
+    while (_isSameBroadcast(generation) && !_isInForeground) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+  }
 
   /// Salle perdue (retour d'arrière-plan, coupure réseau) : on se reconnecte
   /// avec la même identité pour que le live continue. Le ping garde le live
   /// actif pendant ce temps ; si rien ne revient, le live est terminé.
   Future<void> _recoverBroadcastRoom() async {
-    if (_recoveringRoom) return;
-    _recoveringRoom = true;
+    final generation = _liveGeneration;
+    if (_recoveringGeneration == generation) return;
+    _recoveringGeneration = generation;
     try {
       for (final delay in const [0, 2, 5, 10, 20]) {
         if (delay > 0) await Future<void>.delayed(Duration(seconds: delay));
-        if (!mounted || _streamingLiveId == null) return;
-        if (await _reconnectBroadcastRoom()) {
+        await _waitForForeground(generation);
+        if (!_isSameBroadcast(generation)) return;
+        if (await _reconnectBroadcastRoom(generation)) {
           _roomLostHandled = false;
           return;
         }
       }
+      if (_isSameBroadcast(generation)) await _endLostBroadcast();
     } finally {
-      _recoveringRoom = false;
+      if (_recoveringGeneration == generation) _recoveringGeneration = null;
     }
-    if (mounted && _streamingLiveId != null) await _endLostBroadcast();
   }
 
-  Future<bool> _reconnectBroadcastRoom() async {
+  Future<void> _discardRoom(Room? room) async {
+    if (room == null) return;
+    room.removeListener(_handleRoomChanged);
+    try {
+      await room.disconnect();
+    } catch (e) {
+      debugPrint('Fermeture de la salle : $e');
+    }
+    try {
+      await room.dispose();
+    } catch (e) {
+      debugPrint('Libération de la salle : $e');
+    }
+  }
+
+  Future<bool> _reconnectBroadcastRoom(int generation) async {
     final liveId = _streamingLiveId;
     if (liveId == null) return false;
     Room? fresh;
@@ -1324,33 +1360,31 @@ class _LiveScreenState extends State<LiveScreen> with WidgetsBindingObserver {
         fromApi: creds.serverUrlFromApi,
         useDeviceOverrides: _isMilitantTechnician,
       );
-      if (wsUrl.isEmpty) return false;
+      if (wsUrl.isEmpty || !_isSameBroadcast(generation)) return false;
       fresh = Room(
         roomOptions: const RoomOptions(adaptiveStream: true, dynacast: true),
       );
       fresh.addListener(_handleRoomChanged);
       await fresh.connect(wsUrl, creds.token);
-      final local = fresh.localParticipant;
-      await local?.setCameraEnabled(_cameraEnabled);
-      await local?.setMicrophoneEnabled(_microphoneEnabled);
-      if (!mounted) {
-        await fresh.dispose();
+      if (_isSameBroadcast(generation)) {
+        await fresh.localParticipant?.setCameraEnabled(_cameraEnabled);
+      }
+      if (_isSameBroadcast(generation)) {
+        await fresh.localParticipant?.setMicrophoneEnabled(_microphoneEnabled);
+      }
+      if (!_isSameBroadcast(generation)) {
+        await _discardRoom(fresh);
         return false;
       }
       final old = _room;
       setState(() => _room = fresh);
-      old?.removeListener(_handleRoomChanged);
-      try {
-        await old?.dispose();
-      } catch (_) {}
       await _attachLivekitChatListener(fresh);
+      await _discardRoom(old);
       unawaited(_sendLivePing());
       return true;
     } catch (e) {
       debugPrint('Reconnexion du live impossible : $e');
-      try {
-        await fresh?.dispose();
-      } catch (_) {}
+      await _discardRoom(fresh);
       return false;
     }
   }
