@@ -12,7 +12,8 @@ AutoName: Militant
 
 RepoType: git
 Repo: https://forge.anarbib.org/Militant/militant-mobile.git
-Binaries: https://forge.anarbib.org/Militant/militant-mobile/releases/download/v%v%2B%c/militant-fdroid.apk
+Binaries: 
+  https://forge.anarbib.org/Militant/militant-mobile/releases/download/v%v%2B%c/militant-fdroid.apk
 
 Builds:
   - versionName: 1.1.4
