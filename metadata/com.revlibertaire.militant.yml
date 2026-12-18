@@ -25,10 +25,6 @@ Builds:
       - android/app/google-services.json
       - android/app/src/main/kotlin/com/militant/militant_flutter/OneSignalCallNotificationServiceExtension.kt
       - ios
-      - linux
-      - macos
-      - web
-      - windows
     prebuild:
       - git -C $$flutter$$ checkout -f 3.41.6
       - cp pubspec_fdroid.yaml pubspec.yaml
