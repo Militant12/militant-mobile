@@ -25,7 +25,7 @@
   </a>
 </p>
 
-> **GitLab repository: the code is no longer updated here.** Development now happens on our forge: <https://forge.anarbib.org/Militant/militant-mobile>. Contributions remain open on GitLab: report bugs and ideas in the issues. To propose a change, first get the code from the forge, make your changes, then open a merge request on GitLab.
+> **The code is not maintained on GitHub or GitLab.** The GitHub repository is only a mirror. Development happens on our forge: <https://forge.anarbib.org/Militant/militant-mobile>. Contributions remain open on GitLab: report bugs and ideas in the [issues](https://gitlab.com/militant1/militant-flutter/-/issues). To propose a change, first get the code from the forge, make your changes, then open a merge request on GitLab.
 
 ---
 
