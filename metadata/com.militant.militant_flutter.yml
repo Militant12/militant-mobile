@@ -4,9 +4,9 @@ Categories:
 License: GPL-3.0-or-later
 AuthorName: Militant
 WebSite: https://joinmilitant.com
-SourceCode: https://gitlab.com/militant1/militant-flutter
+SourceCode: https://forge.anarbib.org/Militant/militant-mobile
 IssueTracker: https://gitlab.com/militant1/militant-flutter/-/issues
-Changelog: https://gitlab.com/militant1/militant-flutter/-/blob/main/CHANGELOG.md
+Changelog: https://forge.anarbib.org/Militant/militant-mobile/releases
 
 AutoName: Militant
 Summary: Le réseau social militant décentralisé, autonome et sans publicité.
@@ -27,242 +27,45 @@ Description: |-
   • Agenda et événements militants
 
 RepoType: git
-Repo: https://gitlab.com/militant1/militant-flutter.git
+Repo: https://forge.anarbib.org/Militant/militant-mobile.git
+
+
+Binaries: https://forge.anarbib.org/Militant/militant-mobile/releases/download/v%v%2B%c/militant-fdroid.apk
 
 Builds:
-  - versionName: 1.0.9
-    versionCode: 136
-    commit: 546a02824cfc96cf0224b7a1c6a6552bbcf55928
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.0.9
-    versionCode: 138
-    commit: v1.0.9+138
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.0
-    versionCode: 139
-    commit: v1.1.0+139
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.0
-    versionCode: 140
-    commit: v1.1.0+140
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.0
-    versionCode: 141
-    commit: v1.1.0+141
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.2
-    versionCode: 142
-    commit: v1.1.2+142
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.3
-    versionCode: 143
-    commit: v1.1.3+143
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
   - versionName: 1.1.4
-    versionCode: 144
-    commit: c0775eea76feab238ab83cac1a595ae91e13b15b
+    versionCode: 149
+    commit: f6666c51845436e2a70bf31b02326b3a7ccdda04
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@stable
     rm:
+      - android/app/google-services.json
+      - android/app/src/main/kotlin/com/militant/militant_flutter/OneSignalCallNotificationServiceExtension.kt
       - ios
       - linux
       - macos
       - web
       - windows
     prebuild:
+      - git -C $$flutter$$ checkout -f 3.41.6
       - cp pubspec_fdroid.yaml pubspec.yaml
+      - sed -i -e '/com\.google\.gms\.google-services/d' android/settings.gradle.kts
+      - sed -i -e '/com\.google\.gms\.google-services/d' -e '/com\.onesignal:/d' android/app/build.gradle.kts
       - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get
+    scandelete:
+      - .pub-cache
     build:
       - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
+      - $$flutter$$/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy
+        --dart-define=FDROID_BUILD=true
 
-  - versionName: 1.1.4
-    versionCode: 146
-    commit: a4b89f6651a2f816680c92b58da9b6f2059c9c05
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.4
-    versionCode: 147
-    commit: 04a5342e2ae0a78c3b6ff0f1b8455b2d8edef4c9
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
-
-  - versionName: 1.1.4
-    versionCode: 148
-    commit: 54272f95f0207cc4b203a79ddd78e98777efcf00
-    output: build/app/outputs/flutter-apk/app-release.apk
-    srclibs:
-      - flutter@stable
-    rm:
-      - ios
-      - linux
-      - macos
-      - web
-      - windows
-    prebuild:
-      - cp pubspec_fdroid.yaml pubspec.yaml
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter config --no-analytics
-      - .flutter/bin/flutter pub get
-    build:
-      - export PUB_CACHE=$(pwd)/.pub-cache
-      - .flutter/bin/flutter build apk --release --dart-define=DEFAULT_PUSH_PROVIDER=ntfy --dart-define=FDROID_BUILD=true
+AllowedAPKSigningKeys: 5504129fd83fd7dae306c73aaf4396fd6ff651460236117460000054ba12db40
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
 CurrentVersion: 1.1.4
-CurrentVersionCode: 148
+CurrentVersionCode: 149
