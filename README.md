@@ -36,6 +36,7 @@ Current version: **1.1.4+149**.
 
 ## What's new in 1.1.4 (build 149)
 
+- Libre Android build: new identifier `com.revlibertaire.militant`. It installs next to the old one: sign in again, then uninstall the old app.
 - Libre Android build: the unused proprietary video engine (libmdk) is no longer packaged.
 
 ## What's new in 1.1.4 (build 148)
@@ -446,7 +447,7 @@ The files are generated in:
 
 To test the Play Store and F-Droid versions at the same time without installation conflicts:
 - **Play Store** uses the standard package: `com.militant.militant_flutter`
-- **F-Droid** uses a dedicated suffix: `com.militant.militant_flutter.fdroid`
+- **Libre build** (Militant store, F-Droid) uses: `com.revlibertaire.militant`
 
 ```bash
 # Install the F-Droid version on your connected device

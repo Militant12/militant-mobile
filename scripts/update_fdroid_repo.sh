@@ -17,7 +17,7 @@ echo "📌 Version code détecté : $VERSION_CODE"
 
 FDROID_DIR="/home/anar/Bureau/joinmilitant/fdroid"
 REPO_DIR="$FDROID_DIR/repo"
-APP_ID="com.militant.militant_flutter"
+APP_ID="com.revlibertaire.militant"
 APP_METADATA_DIR="$FDROID_DIR/metadata/$APP_ID"
 
 mkdir -p "$REPO_DIR"
@@ -30,7 +30,7 @@ cp dist/militant-fdroid.apk "$APK_TARGET"
 # 4. Copier les métadonnées, l'icône, la bannière et les captures
 mkdir -p "$REPO_DIR/icons"
 mkdir -p "$APP_METADATA_DIR"
-cp metadata/com.militant.militant_flutter.yml "$FDROID_DIR/metadata/${APP_ID}.yml"
+cp metadata/com.revlibertaire.militant.yml "$FDROID_DIR/metadata/${APP_ID}.yml"
 cp -a fastlane/metadata/android/. "$APP_METADATA_DIR/"
 cp assets/icon-512.png "$REPO_DIR/icons/${APP_ID}.${VERSION_CODE}.png" 2>/dev/null || true
 cp assets/icon-512.png "$REPO_DIR/icons/icon.png" 2>/dev/null || true

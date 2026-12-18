@@ -53,8 +53,11 @@ android {
     defaultConfig {
         // applicationId varie selon la variante :
         //   Play Store → com.militant.militant_flutter
-        //   F-Droid    → com.militant.militant_flutter.fdroid
-        applicationId = "com.militant.militant_flutter$appIdSuffix"
+        //   Libre (store militant, F-Droid) → com.revlibertaire.militant
+        // Google interdit de changer l'identifiant d'une fiche existante : seule la
+        // variante libre utilise un identifiant sur un domaine du projet.
+        val baseId = if (isFdroidBuild) "com.revlibertaire.militant" else "com.militant.militant_flutter"
+        applicationId = "$baseId$appIdSuffix"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -1,1 +1,2 @@
+- Nuevo identificador: se instala junto a la anterior. Vuelve a iniciar sesión y desinstala la antigua.
 - Versión libre: eliminado un motor de vídeo propietario sin uso.

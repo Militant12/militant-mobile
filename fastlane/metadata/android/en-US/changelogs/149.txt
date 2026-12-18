@@ -1,1 +1,2 @@
+- New app identifier: it installs next to the old one. Sign in again, then uninstall the old app.
 - Libre build: unused proprietary video engine removed.

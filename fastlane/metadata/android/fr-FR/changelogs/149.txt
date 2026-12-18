@@ -1,1 +1,2 @@
+- Nouvel identifiant : l'application s'installe à côté de l'ancienne. Reconnectez-vous puis désinstallez l'ancienne.
 - Version libre : retrait d'un moteur vidéo propriétaire inutilisé.
